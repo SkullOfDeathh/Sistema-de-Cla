@@ -5,17 +5,17 @@
 
 :root {
   color-scheme: dark;
-  --fundo: #0b0b0d;
-  --superficie: #141418;
-  --superficie-2: #1c1c22;
-  --superficie-3: #26262d;
-  --linha: rgba(239, 234, 226, 0.10);
-  --linha-forte: rgba(239, 234, 226, 0.22);
-  --texto: #efeae2;
-  --texto-fraco: #a7a198;
-  --destaque: #c1121f;          /* fundo de botão / faixa */
-  --destaque-texto: #ff5c66;    /* vermelho legível sobre o fundo (AA) */
-  --destaque-fundo: rgba(193, 18, 31, 0.16);
+  --fundo: #070b14;
+  --superficie: #0f1626;
+  --superficie-2: #16203a;
+  --superficie-3: #1f2b48;
+  --linha: rgba(232, 238, 248, 0.10);
+  --linha-forte: rgba(232, 238, 248, 0.22);
+  --texto: #e8eef8;
+  --texto-fraco: #9aa8c0;
+  --destaque: #1e6fd9;          /* fundo de botão / faixa */
+  --destaque-texto: #5aa2ff;    /* azul legível sobre o fundo (AA) */
+  --destaque-fundo: rgba(30, 111, 217, 0.16);
   --sobre-destaque: #ffffff;
   --ok: #4cc27f;
   --ok-fundo: rgba(76, 194, 127, 0.14);
@@ -42,7 +42,7 @@ body {
   font-family: var(--fonte);
   font-size: 1rem;
   line-height: 1.5;
-  -webkit-tap-highlight-color: rgba(193, 18, 31, 0.18);
+  -webkit-tap-highlight-color: rgba(30, 111, 217, 0.18);
   touch-action: manipulation;
   overflow-x: hidden;
 }

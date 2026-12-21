@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240" width="200" height="240">
+  <defs>
+    <linearGradient id="borda" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5aa2ff"/>
+      <stop offset="1" stop-color="#1450b4"/>
+    </linearGradient>
+    <linearGradient id="pelo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2f7bea"/>
+      <stop offset="1" stop-color="#0f3d8c"/>
+    </linearGradient>
+  </defs>
+  <!-- escudo -->
+  <path d="M100 6 L188 34 V112 C188 168 150 210 100 234 C50 210 12 168 12 112 V34 Z"
+        fill="#05080f" stroke="url(#borda)" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M100 22 L174 45 V112 C174 160 142 196 100 217 C58 196 26 160 26 112 V45 Z"
+        fill="none" stroke="#1d3a6b" stroke-width="2"/>
+  <!-- cabeça do lobo (geométrica, de frente) -->
+  <path d="M100 198 L78 174 L60 156 L38 146 L54 134 L50 104 L46 52 L72 76 L88 70 L100 74 L112 70 L128 76 L154 52 L150 104 L146 134 L162 146 L140 156 L122 174 Z"
+        fill="url(#pelo)" stroke="#0a1a33" stroke-width="2" stroke-linejoin="round"/>
+  <!-- orelhas internas -->
+  <path d="M54 64 L70 80 L60 96 Z" fill="#071226"/>
+  <path d="M146 64 L130 80 L140 96 Z" fill="#071226"/>
+  <!-- máscara clara da face -->
+  <path d="M100 82 L114 96 L124 124 L112 158 L100 182 L88 158 L76 124 L86 96 Z" fill="#9cc6ff" opacity="0.18"/>
+  <!-- olhos -->
+  <path d="M66 112 L92 118 L84 126 L70 122 Z" fill="#e8f1ff"/>
+  <path d="M134 112 L108 118 L116 126 L130 122 Z" fill="#e8f1ff"/>
+  <path d="M78 117 L86 119 L83 122 Z" fill="#05080f"/>
+  <path d="M122 117 L114 119 L117 122 Z" fill="#05080f"/>
+  <!-- focinho e nariz -->
+  <path d="M100 128 L110 160 L100 176 L90 160 Z" fill="#0b2a5e"/>
+  <path d="M92 164 L108 164 L100 174 Z" fill="#05080f"/>
+  <!-- marca na testa -->
+  <path d="M100 84 L106 100 L100 112 L94 100 Z" fill="#05080f"/>
+</svg>

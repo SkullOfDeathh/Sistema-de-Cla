@@ -156,7 +156,7 @@ export function iconeRecurso(r, ctx) {
   const ic = (r && (r.icone || "")).trim();
   if (!ic) return null;
   if (/^[a-z0-9][a-z0-9._-]{0,60}\.(png|webp|svg|jpe?g)$/i.test(ic)) {
-    const slug = /^[a-z0-9-]{2,40}$/.test(ctx.site.slug) ? ctx.site.slug : "dead";
+    const slug = /^[a-z0-9-]{2,40}$/.test(ctx.site.slug) ? ctx.site.slug : "lobo";
     return h("img", { class: "icone-recurso", src: `temas/${slug}/${ic}`, alt: "", width: "22", height: "22", loading: "lazy" });
   }
   return ic.length <= 4 ? h("span", { class: "icone-recurso", "aria-hidden": "true" }, ic) : null;

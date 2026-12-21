@@ -2,7 +2,7 @@
 // (skipWaiting + claim; o app recarrega quando não há formulário preenchido).
 // Estratégia: rede primeiro; cache só como reserva offline dos arquivos do app.
 // Nunca cacheia Supabase, CDN, nem nada que não seja GET do próprio site.
-const VERSAO = "clas-v1";
+const VERSAO = "clas-v2";
 const ARQUIVOS = [
   "./",
   "index.html",
@@ -43,10 +43,10 @@ const ARQUIVOS = [
   "js/telas/sucessao.js",
   "js/telas/upkeep.js",
   "js/telas/wipe.js",
-  "temas/dead/logo.png",
-  "temas/dead/icon-192.png",
-  "temas/dead/manifest.json",
-  "temas/dead/favicon-64.png"
+  "temas/lobo/logo.png",
+  "temas/lobo/icon-192.png",
+  "temas/lobo/manifest.json",
+  "temas/lobo/favicon-64.png"
 ];
 
 self.addEventListener("install", (ev) => {

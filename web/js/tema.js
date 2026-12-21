@@ -27,13 +27,13 @@ export function destaqueLegivel(destaque, fundo) {
 export function aplicarTema(cla, slug) {
   const tema = (cla && cla.tema) || {};
   const raiz = document.documentElement.style;
-  const fundo = HEX.test(tema.fundo || "") ? tema.fundo : "#0b0b0d";
-  const destaque = HEX.test(tema.destaque || "") ? tema.destaque : "#c1121f";
+  const fundo = HEX.test(tema.fundo || "") ? tema.fundo : "#070b14";
+  const destaque = HEX.test(tema.destaque || "") ? tema.destaque : "#1e6fd9";
   raiz.setProperty("--fundo", fundo);
   raiz.setProperty("--destaque", destaque);
   raiz.setProperty("--destaque-texto", destaqueLegivel(destaque, fundo));
   raiz.setProperty("--destaque-fundo", `${destaque}29`);
-  raiz.setProperty("--sobre-destaque", contraste("#ffffff", destaque) >= 4.5 ? "#ffffff" : "#0b0b0d");
+  raiz.setProperty("--sobre-destaque", contraste("#ffffff", destaque) >= 4.5 ? "#ffffff" : "#070b14");
   if (HEX.test(tema.superficie || "")) {
     raiz.setProperty("--superficie", tema.superficie);
     raiz.setProperty("--superficie-2", misturar(tema.superficie, "#ffffff", 0.04));
@@ -41,7 +41,7 @@ export function aplicarTema(cla, slug) {
   }
   if (HEX.test(tema.texto || "")) raiz.setProperty("--texto", tema.texto);
 
-  const pasta = ARQ.test(slug || "") ? `temas/${slug}` : "temas/dead";
+  const pasta = ARQ.test(slug || "") ? `temas/${slug}` : "temas/lobo";
   const logo = ARQ.test(tema.logo || "") ? `${pasta}/${tema.logo}` : `${pasta}/logo.png`;
   const img = document.getElementById("logo-cla");
   if (img) img.src = logo;
@@ -59,6 +59,6 @@ export function aplicarTema(cla, slug) {
 
 export function logoDoCla(cla, slug) {
   const tema = (cla && cla.tema) || {};
-  const pasta = ARQ.test(slug || "") ? `temas/${slug}` : "temas/dead";
+  const pasta = ARQ.test(slug || "") ? `temas/${slug}` : "temas/lobo";
   return ARQ.test(tema.logo || "") ? `${pasta}/${tema.logo}` : `${pasta}/logo.png`;
 }

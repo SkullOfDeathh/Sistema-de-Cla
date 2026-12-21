@@ -63,3 +63,5 @@
 | front | Fila do líder decide na hora (Aprovar/Recusar) entrega, cofre, loot, upkeep e craft; promoção fica no cartão com validação; candidatura abre Recrutamento | Contrato `area → RPC` do PLANO |
 | front | Loot: só "Dividir igual" (sobra vai 1 a 1 para os primeiros); divisão manual por item fica para depois | Cobre o caso comum sem tela pesada |
 | front | Página pública `#recrutar` não usa sessão: quem está logado e abre o link vê a mesma página pública | Simplicidade; nenhuma consulta além de `vagas_abertas`/`candidatar` |
+| piloto | Piloto passou a ser o Clã Lobo (registro dead renomeado para lobo), azul e preto, meta semanal, 5 recursos ativos | Pedido do dono em 21/12 |
+| visual | Logo do Lobo é original (SVG feito aqui), não baixada da internet | Logo de terceiros tem dono/direitos |

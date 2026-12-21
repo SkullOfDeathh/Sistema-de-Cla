@@ -42,7 +42,7 @@ export function criarDemo(site) {
   const ent = (nick, itens, status, d, extra = {}) => ({ id: uid(), cla_id: CLA, membro_id: M[nick], nick, itens, status, print_path: null, print_hash: null, print_repetido: false, criado_em: diasAtras(0, 2 + d), motivo: null, corrige_id: null, ...extra });
 
   const db = {
-    clas: [{ id: CLA, slug: site.slug, nome: "Clã Dead", tag: "DEAD", tema: { fundo: "#0b0b0d", destaque: "#c1121f", nome_curto: "Clã Dead" }, config: { meta_periodo: "semanal", dias_risco: 3, dias_inativo: 7, modulos: { cofre: true, loot: true, wipe: true, defesa: true, battle: true, aliancas: true, upkeep: true, sucessao: true, alts: true, calendario: true, recrutamento: true, ocr: true } } }],
+    clas: [{ id: CLA, slug: site.slug, nome: "Clã Lobo", tag: "LOBO", tema: { fundo: "#070b14", superficie: "#0f1626", texto: "#e8eef8", destaque: "#1e6fd9", nome_curto: "Clã Lobo" }, config: { meta_periodo: "semanal", dias_risco: 3, dias_inativo: 7, modulos: { cofre: true, loot: true, wipe: true, defesa: true, battle: true, aliancas: true, upkeep: true, sucessao: true, alts: true, calendario: true, recrutamento: true, ocr: true } } }],
     permissoes: PERMS_TODAS.map((k) => ({ chave: k, modulo: k.split("_")[0] === "dados" || k.split("_")[0] === "aprovacoes" || k.split("_")[0] === "codigos" ? "membros" : k.split("_")[0], descricao: DESCR[k] })),
     patentes, patente_permissoes: pp, membros,
     perfis: [
