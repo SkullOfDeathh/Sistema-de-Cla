@@ -42,3 +42,6 @@
 | módulos | 0021 (ausências/medalhas) não criada | PLANO atribui `avisar_ausencia` e `medalhas` ao farm (0002–0009) |
 | módulos | `pendencias_modulos()` (0029) para a fila do líder; `fila_lider()` do farm deve fazer UNION com ela | Não havia seção "Extensão da fila_lider" no PLANO |
 | fundação | Coluna `pedidos_promocao.blacklist` fechada para clientes (grant por coluna); liderança (`aprovacoes_membros`) lê tudo pela view `pedidos_promocao_lideranca` | Seguidor não pode ver o resumo da blacklist sobre si mesmo |
+| farm | Quem lançou a entrega não aprova/corrige como liderança a própria (exceto o líder supremo); recusar e corrigir exigem motivo | Mesma regra dos módulos ("quem lançou não decide"); supremo liberado para clã pequeno não travar |
+| farm | Correção feita pela liderança de uma entrega já aprovada sai aprovada; correção do autor volta para pendente | Evita aprovar duas vezes a mesma entrega; autor não pode se autoaprovar |
+| farm | Entrega também pode ser anulada sem substituta (`anular_entrega`): autor só se pendente, liderança qualquer | Lançamento por engano sem precisar "corrigir para zero" |
