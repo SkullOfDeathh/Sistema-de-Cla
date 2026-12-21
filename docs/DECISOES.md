@@ -26,3 +26,18 @@
 | integração | `promocao-validar` grava no pedido só as contagens da blacklist (sem descrições) e, se a blacklist falhar, grava `validacao='erro'` | O próprio seguidor lê o próprio pedido (RLS da 0001); regra 2 exige blacklist antes de aprovar |
 | integração | Edge functions do clã com Verify JWT desligado + `auth.getUser` + `tem_permissao` pelo JWT do usuário | Funciona com chaves novas (publishable/JWT assimétrico) |
 | integração | 0030 não faz o `grant execute on all functions ... to authenticated` da convenção | Rodando depois de 0002–0029 re-exporia funções internas de outros módulos |
+| módulos | Tabela do calendário chama `calendario_eventos` (+ `calendario_presencas`, view `calendario_resumo`), não `eventos_cla` | Nome colide com o índice `eventos_cla` da 0001 (mesmo namespace de relações) |
+| módulos | Fim das migrations 0010–0029: `revoke ... from public, anon` + `grant execute` RPC a RPC; internas revogadas uma a uma; candidatar/vagas_abertas re-concedidas a anon | Grant em massa re-exporia internas de outras migrations; revoke em massa de anon tiraria a página pública |
+| cofre | Depósito também fica pendente e precisa de aprovação de outra pessoa (não só a retirada) | Depósito falso inflaria o saldo |
+| cofre | Ninguém aprova o próprio movimento, nem o líder supremo | Regra "quem pede não aprova"; clã com 1 aprovador fica travado de propósito |
+| cofre | Item é texto livre; saldo agrupa por `lower(trim(item))` | Itens por ícone são manuais nesta versão |
+| cofre | Conferência lista também itens com saldo ≠ 0 não contados (`contado` nulo) e conta como divergência | Item sumido do cofre é o caso mais importante |
+| loot | Todo membro vê loot; divisão versionada (`versao`), vale a maior; só raid pendente aceita divisão | Transparência entre participantes; nada se apaga |
+| loot | Divisão só para participantes e no máximo a quantidade do item na raid | Evita divisão inventada |
+| defesa | Plantão máx. 24h, sem sobreposição para o mesmo membro; presença reenviada sobrescreve (valor anterior no log) | Simplicidade da escala |
+| upkeep | Uma meta ativa por recurso; nova meta encerra a anterior (`substitui_id`); período no fuso America/Sao_Paulo (semana começa segunda) | Meta nunca muda sozinha, só por ação da liderança |
+| sucessão | Decisões da liderança só visíveis a `sucessao_gerenciar`/`relatorios_ver`; quem é o segundo, todo membro vê | Decisões podem ser sensíveis |
+| alts | Regras de alt também num trigger em `membros` (vale para `editar_ficha` da 0001) | `editar_ficha` aceita `p_alt_de` sem checar regras |
+| recrutamento | Limites extras: 30 candidaturas por clã por hora; nick 2–40, mensagem ≤500, contato ≤100; aceitar não cria membro (usa código de entrada) | Anti-spam; promoção segue regra 2 |
+| módulos | 0021 (ausências/medalhas) não criada | PLANO atribui `avisar_ausencia` e `medalhas` ao farm (0002–0009) |
+| módulos | `pendencias_modulos()` (0029) para a fila do líder; `fila_lider()` do farm deve fazer UNION com ela | Não havia seção "Extensão da fila_lider" no PLANO |
