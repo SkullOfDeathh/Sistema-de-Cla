@@ -157,15 +157,15 @@ begin
    order by 1, m.nick;
 end $$;
 
--- ---------- RPC: minha situação (meta, feito, pendente, falta, status) ----------
--- Retorna jsonb: {periodo, inicio, fim, grupo, status, dias_sem_entrega, ausente_ate, meta_batida,
---                 itens:[{recurso_id, recurso, icone, meta, feito, pendente, falta}]}
-create or replace function public.minha_situacao()
+-- ---------- interna: situação de uma ficha no período de meta atual ----------
+-- jsonb: {membro_id, nick, periodo, inicio, fim, grupo, status, dias_sem_entrega, ausente_ate, meta_batida,
+--         itens:[{recurso_id, recurso, icone, meta, feito, pendente, falta}]}
+create or replace function public.situacao_de(p_membro uuid)
 returns jsonb language plpgsql stable security definer set search_path = public as $$
 declare v_m public.membros; v_per text; v_de date; v_ate date; v_st record; v_itens jsonb;
 begin
-  select * into v_m from public.membros where id = public.meu_membro();
-  if v_m.id is null or not public.sou_membro() then raise exception 'sem acesso: só membros do clã'; end if;
+  select * into v_m from public.membros where id = p_membro;
+  if v_m.id is null then return null; end if;
   v_per := public.periodo_meta_cla(v_m.cla_id);
   if v_per = 'diaria' then v_de := public.hoje_br(); v_ate := v_de;
   else v_de := public.inicio_semana(public.hoje_br()); v_ate := v_de + 6; end if;
@@ -181,15 +181,23 @@ begin
                             where e.membro_id = v_m.id and e.status = 'pendente' and e.data between v_de and v_ate
                               and (i->>'recurso_id')::uuid = r.id), 0) pend
             from public.recursos r where r.cla_id = v_m.cla_id and r.ativo) x;
-  return jsonb_build_object('periodo', v_per, 'inicio', v_de, 'fim', v_ate, 'grupo', v_m.grupo,
-    'status', v_st.status, 'dias_sem_entrega', v_st.dias_sem_entrega, 'ausente_ate', v_st.ausente_ate,
+  return jsonb_build_object('membro_id', v_m.id, 'nick', v_m.nick, 'periodo', v_per, 'inicio', v_de, 'fim', v_ate,
+    'grupo', v_m.grupo, 'status', v_st.status, 'dias_sem_entrega', v_st.dias_sem_entrega, 'ausente_ate', v_st.ausente_ate,
     'meta_batida', not exists (select 1 from jsonb_array_elements(v_itens) i where (i->>'falta')::bigint > 0)
                    and exists (select 1 from jsonb_array_elements(v_itens) i where (i->>'meta')::bigint > 0),
     'itens', v_itens);
 end $$;
 
+-- ---------- RPC: minha situação (meta, feito, pendente, falta, status) ----------
+create or replace function public.minha_situacao()
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+begin
+  if public.meu_membro() is null or not public.sou_membro() then raise exception 'sem acesso: só membros do clã'; end if;
+  return public.situacao_de(public.meu_membro());
+end $$;
+
 -- ---------- EXECUÇÃO ----------
-revoke execute on function public.lideranca_farm(), public.somas_aprovadas(uuid,date,date), public.calcular_status(uuid),
+revoke execute on function public.lideranca_farm(), public.somas_aprovadas(uuid,date,date), public.calcular_status(uuid), public.situacao_de(uuid),
   public.avisar_ausencia(date,date,text), public.cancelar_ausencia(uuid,text), public.status_membros(),
   public.ranking(text,date), public.minha_situacao() from public, anon, authenticated;
 grant execute on function public.avisar_ausencia(date,date,text), public.cancelar_ausencia(uuid,text),
