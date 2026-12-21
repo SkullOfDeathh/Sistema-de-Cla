@@ -45,3 +45,7 @@
 | farm | Quem lançou a entrega não aprova/corrige como liderança a própria (exceto o líder supremo); recusar e corrigir exigem motivo | Mesma regra dos módulos ("quem lançou não decide"); supremo liberado para clã pequeno não travar |
 | farm | Correção feita pela liderança de uma entrega já aprovada sai aprovada; correção do autor volta para pendente | Evita aprovar duas vezes a mesma entrega; autor não pode se autoaprovar |
 | farm | Entrega também pode ser anulada sem substituta (`anular_entrega`): autor só se pendente, liderança qualquer | Lançamento por engano sem precisar "corrigir para zero" |
+| farm | Ausência: no máx. 30 dias, começando no máx. 2 dias atrás e até 60 dias à frente, sem sobrepor; não precisa de aprovação; cancelável pelo autor ou `membros_gerenciar` | Evita "ausência eterna" para fugir de cobrança; liderança vê todas |
+| farm | Status calculado tem 5º valor `ausente` (ausência ativa hoje); dias de ausência não contam para risco/inativo | "Ausência avisada pausa" do PLANO |
+| farm | `status_membros()` liberado para `relatorios_ver`, `membros_gerenciar` ou `farm_aprovar_entregas`; ranking visível a todo membro | Oficial aprova entregas e precisa ver quem está em risco |
+| farm | Semana começa na segunda, fuso America/Sao_Paulo | Padrão BR; igual ao DEAD FARM |
