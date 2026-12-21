@@ -5,6 +5,6 @@ export async function cabecalhosCentral(cfg: (k: string) => Promise<string>): Pr
   return {
     "x-cla-id": await cfg("CENTRAL_CLA_ID"),
     "x-cla-secret": await cfg("CENTRAL_CLA_SECRET"),
-    "x-volsever-key": Deno.env.get("VOLSEVER_API_KEY") ?? "",
+    "x-volsever-key": (Deno.env.get("VOLSEVER_API_KEY") ?? "").replace(/\s+/g, ""),
   };
 }
