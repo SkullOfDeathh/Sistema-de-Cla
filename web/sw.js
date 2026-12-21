@@ -2,7 +2,7 @@
 // (skipWaiting + claim; o app recarrega quando não há formulário preenchido).
 // Estratégia: rede primeiro; cache só como reserva offline dos arquivos do app.
 // Nunca cacheia Supabase, CDN, nem nada que não seja GET do próprio site.
-const VERSAO = "clas-v2";
+const VERSAO = "clas-v3";
 const ARQUIVOS = [
   "./",
   "index.html",
