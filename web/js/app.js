@@ -100,6 +100,14 @@ async function entrar() {
     mostrarOutroCla();
     return;
   }
+  if (ctx.perfil && !ctx.perfil.completo_em) {
+    topo.hidden = true;
+    barra.hidden = true;
+    const mod = await import("./telas/completar.js");
+    limpar(main);
+    mod.render(main, ctx, () => entrar());
+    return;
+  }
   montarCromo();
   if (!rotaDoHash().id) { ignorarProximoHash = true; location.replace(`#${rotaInicial(ctx)}`); }
   rotear();
@@ -111,12 +119,12 @@ async function carregarContexto() {
   ctx.user = ctx.sessao?.user || null;
   if (!ctx.user) { ctx.papel = "anon"; return; }
   // Regra 1: seguidor só consulta o próprio perfil.
-  let perfil = await api.ler("perfis", { select: "user_id, cla_id, display_name, papel", filtros: [["user_id", "eq", ctx.user.id]], um: true });
+  let perfil = await api.ler("perfis", { select: "user_id, cla_id, display_name, papel, nick_jogo, contato, completo_em", filtros: [["user_id", "eq", ctx.user.id]], um: true });
   if (!perfil) {
     const md = ctx.user.user_metadata || {};
     const nome = (md.nome || md.full_name || md.name || (ctx.user.email || "").split("@")[0] || "").slice(0, 40);
     await api.rpc("entrar_no_cla", { p_slug: ctx.cla.slug, p_nome: nome });
-    perfil = await api.ler("perfis", { select: "user_id, cla_id, display_name, papel", filtros: [["user_id", "eq", ctx.user.id]], um: true });
+    perfil = await api.ler("perfis", { select: "user_id, cla_id, display_name, papel, nick_jogo, contato, completo_em", filtros: [["user_id", "eq", ctx.user.id]], um: true });
   }
   ctx.perfil = perfil;
   if (!perfil || perfil.cla_id !== ctx.cla.id) { ctx.papel = "anon"; return; }

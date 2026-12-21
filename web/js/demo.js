@@ -42,13 +42,13 @@ export function criarDemo(site) {
   const ent = (nick, itens, status, d, extra = {}) => ({ id: uid(), cla_id: CLA, membro_id: M[nick], nick, itens, status, print_path: null, print_hash: null, print_repetido: false, criado_em: diasAtras(0, 2 + d), motivo: null, corrige_id: null, ...extra });
 
   const db = {
-    clas: [{ id: CLA, slug: site.slug, nome: "Clã Lobo", tag: "LOBO", tema: { fundo: "#070b14", superficie: "#0f1626", texto: "#e8eef8", destaque: "#1e6fd9", nome_curto: "Clã Lobo" }, config: { meta_periodo: "semanal", dias_risco: 3, dias_inativo: 7, modulos: { cofre: true, loot: true, wipe: true, defesa: true, battle: true, aliancas: true, upkeep: true, sucessao: true, alts: true, calendario: true, recrutamento: true, ocr: true } } }],
+    clas: [{ id: CLA, slug: site.slug, nome: "Clã Lobo", tag: "LOBO", tema: { fundo: "#070b14", superficie: "#0f1626", texto: "#e8eef8", destaque: "#1a56b8", nome_curto: "Clã Lobo" }, config: { meta_periodo: "semanal", dias_risco: 3, dias_inativo: 7, modulos: { cofre: true, loot: true, wipe: true, defesa: true, battle: true, aliancas: true, upkeep: true, sucessao: true, alts: true, calendario: true, recrutamento: true, ocr: true } } }],
     permissoes: PERMS_TODAS.map((k) => ({ chave: k, modulo: k.split("_")[0] === "dados" || k.split("_")[0] === "aprovacoes" || k.split("_")[0] === "codigos" ? "membros" : k.split("_")[0], descricao: DESCR[k] })),
     patentes, patente_permissoes: pp, membros,
     perfis: [
-      { user_id: U.lider, cla_id: CLA, display_name: "SkullOfDeath", papel: "membro" },
-      { user_id: U.membro, cla_id: CLA, display_name: "TatuBola", papel: "membro" },
-      { user_id: U.seguidor, cla_id: CLA, display_name: "Visitante", papel: "seguidor" },
+      { user_id: U.lider, cla_id: CLA, display_name: "SkullOfDeath", papel: "membro", completo_em: "2026-12-01" },
+      { user_id: U.membro, cla_id: CLA, display_name: "TatuBola", papel: "membro", completo_em: "2026-12-01" },
+      { user_id: U.seguidor, cla_id: CLA, display_name: "Visitante", papel: "seguidor", completo_em: "2026-12-01" },
     ],
     membros_nicks: [
       { membro_id: M.TatuBola, nick: "TatuBola", desde: diasAtras(5) },
@@ -207,6 +207,11 @@ export function criarDemo(site) {
     entrar_no_cla: ({ p_slug, p_nome }) => {
       if (!db.perfis.find((p) => p.user_id === eu())) db.perfis.push({ user_id: eu(), cla_id: CLA, display_name: p_nome, papel: "seguidor" });
       return CLA;
+    },
+    completar_perfil: ({ p_nome, p_nick, p_contato }) => {
+      const p = db.perfis.find((x) => x.user_id === eu());
+      Object.assign(p, { display_name: p_nome, nick_jogo: p_nick, contato: p_contato, completo_em: new Date().toISOString() });
+      return null;
     },
     minhas_permissoes: () => (meuMembro() ? PERMS_TODAS.filter(tem) : []),
     gerar_codigo_entrada: () => {

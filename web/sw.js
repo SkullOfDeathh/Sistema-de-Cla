@@ -2,7 +2,7 @@
 // (skipWaiting + claim; o app recarrega quando não há formulário preenchido).
 // Estratégia: rede primeiro; cache só como reserva offline dos arquivos do app.
 // Nunca cacheia Supabase, CDN, nem nada que não seja GET do próprio site.
-const VERSAO = "clas-v5";
+const VERSAO = "clas-v6";
 const ARQUIVOS = [
   "./",
   "index.html",
@@ -23,6 +23,7 @@ const ARQUIVOS = [
   "js/telas/calendario.js",
   "js/telas/codigo.js",
   "js/telas/codigos.js",
+  "js/telas/completar.js",
   "js/telas/cofre.js",
   "js/telas/config.js",
   "js/telas/defesa.js",
