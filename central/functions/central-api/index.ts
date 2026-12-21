@@ -126,7 +126,7 @@ function interpretar(body: unknown): boolean | null {
 }
 
 // ---------- Rotas de clã ----------
-async function validarId(cla: Cla, body: Record<string, unknown>) {
+async function validarId(cla: Cla, body: Record<string, unknown>, chaveDoCla: string) {
   const id = String(body.id_oxide ?? "").replace(/\s+/g, "").toUpperCase();
   if (!ID_RE.test(id)) return erro(400, "id_oxide_invalido");
   const [{ estado }] = await sql`select central.cache_id(${id}) as estado`;
@@ -134,17 +134,19 @@ async function validarId(cla: Cla, body: Record<string, unknown>) {
     await registrarChamada(cla.id, "validar-id", id, `cache:${estado}`);
     return json(200, { validacao: estado, cache: true });
   }
-  const chave = Deno.env.get("VOLSEVER_API_KEY") ?? "";
+  // Cada clã usa a PRÓPRIA chave da Volsever (cota própria). A da central só é usada se o clã não mandar a sua.
+  const propria = chaveDoCla.length >= 8;
+  const chave = propria ? chaveDoCla : (Deno.env.get("VOLSEVER_API_KEY") ?? "");
   if (!chave) {
     await registrarChamada(cla.id, "validar-id", id, "sem_chave");
     return json(200, { validacao: "sem_cota", motivo: "chave_nao_configurada" });
   }
-  const [{ pode }] = await sql`select central.cla_pode_validar(${cla.id}) as pode`;
+  const [{ pode }] = propria ? [{ pode: true }] : await sql`select central.cla_pode_validar(${cla.id}) as pode`;
   if (!pode) {
     await registrarChamada(cla.id, "validar-id", id, "sem_cota_cla");
     return json(200, { validacao: "sem_cota", motivo: "limite_do_cla_hoje" });
   }
-  const [{ ok }] = await sql`select central.reservar_cota() as ok`;
+  const [{ ok }] = propria ? [{ ok: true }] : await sql`select central.reservar_cota() as ok`;
   if (!ok) {
     await registrarChamada(cla.id, "validar-id", id, "sem_cota");
     return json(200, { validacao: "sem_cota", motivo: "cota_diaria_esgotada" });
@@ -329,7 +331,7 @@ Deno.serve(async (req) => {
     const cla = await autenticarCla(req);
     if (!cla) return erro(401, "nao_autorizado");
     switch (rota) {
-      case "/validar-id": return await validarId(cla, body);
+      case "/validar-id": return await validarId(cla, body, req.headers.get("x-volsever-key") ?? "");
       case "/blacklist/consultar": return await consultar(cla, body);
       case "/blacklist/registrar": return await registrar(cla, body);
       case "/blacklist/responder": return await responder(cla, body);

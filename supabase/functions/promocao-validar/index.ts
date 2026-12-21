@@ -37,6 +37,8 @@ async function central(rota: string, body: unknown): Promise<{ status: number; d
         "Content-Type": "application/json",
         "x-cla-id": Deno.env.get("CENTRAL_CLA_ID") ?? "",
         "x-cla-secret": Deno.env.get("CENTRAL_CLA_SECRET") ?? "",
+        // chave da Volsever DESTE clã (cota própria); a central não guarda, só usa na consulta
+        "x-volsever-key": Deno.env.get("VOLSEVER_API_KEY") ?? "",
       },
       body: JSON.stringify(body),
       signal: ctl.signal,
