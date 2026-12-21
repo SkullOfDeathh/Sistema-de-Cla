@@ -191,7 +191,7 @@ select pg_temp.espera_erro($$select public.registrar_evento('a','b','c',null)$$,
 select pg_temp.espera_erro($$select public.gravar_validacao_promocao(gen_random_uuid(),'valido',null)$$, 'permission denied');
 -- anon não chama RPC e não lê dados
 set local role anon;
-select pg_temp.como('');
+select set_config('request.jwt.claims', '{"role":"anon"}', true);
 select pg_temp.espera_erro($$select public.minhas_permissoes()$$, 'permission denied');
 select pg_temp.espera_erro($$select * from public.membros$$, 'permission denied');
 reset role;

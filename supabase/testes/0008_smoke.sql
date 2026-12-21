@@ -141,7 +141,7 @@ select pg_temp.como('aaaaaaaa-0000-0000-0000-000000000002');
 select pg_temp.checa(not exists (select 1 from public.fila_lider() where area = 'teste_ext'), 'extensão filtra pela própria permissão');
 -- anon não chama
 set local role anon;
-select pg_temp.como('');
+select set_config('request.jwt.claims', '{"role":"anon"}', true);
 select pg_temp.espera_erro($$select * from public.fila_lider()$$, 'permission denied');
 set local role authenticated;
 select 'OK 0008' as resultado;

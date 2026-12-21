@@ -68,7 +68,7 @@ select pg_temp.como('aaaaaaaa-0000-0000-0000-000000000005');
 insert into t_ids select 'vg1', public.criar_vaga('Farmer noturno', 'Farm de pedra à noite', '16+ e ativo');
 -- página pública: anon (sem login)
 set local role anon;
-select pg_temp.como('');
+select set_config('request.jwt.claims', '{"role":"anon"}', true);
 select pg_temp.checa((select count(*) from public.vagas_abertas('teste-smoke-a')) = 1, 'anon vê vaga aberta');
 select pg_temp.checa((select count(*) from public.vagas_abertas('teste-smoke-b')) = 0, 'clã B sem vagas');
 select pg_temp.checa(public.candidatar('teste-smoke-a', 'Novato', '55550001', 'Quero entrar', 'discord novato', (select v from t_ids where k='vg1')), 'anon candidata');
@@ -118,7 +118,7 @@ select pg_temp.espera_erro($$update public.candidaturas set status = 'aceita'$$,
 reset role;
 update public.clas set config = jsonb_set(config, '{modulos,recrutamento}', 'false') where id = (select a from t_cla);
 set local role anon;
-select pg_temp.como('');
+select set_config('request.jwt.claims', '{"role":"anon"}', true);
 select pg_temp.espera_erro($$select public.candidatar('teste-smoke-a','Outro','55550010','x',null)$$, 'indisponível');
 set local role authenticated;
 select pg_temp.como('aaaaaaaa-0000-0000-0000-000000000001');

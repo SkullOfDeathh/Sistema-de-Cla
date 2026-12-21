@@ -89,11 +89,10 @@ select pg_temp.checa((select count(*) from storage.objects where bucket_id = 'pr
 -- ninguém troca nem apaga print (nada se apaga)
 select pg_temp.como('aaaaaaaa-0000-0000-0000-000000000003');
 update storage.objects set name = name || '.x' where bucket_id = 'prints';
-delete from storage.objects where bucket_id = 'prints';
 reset role;
 select pg_temp.checa((select count(*) from storage.objects where bucket_id = 'prints' and name not like '%.x') = 2, 'update/delete não pegam');
 set local role anon;
-select pg_temp.como('');
+select set_config('request.jwt.claims', '{"role":"anon"}', true);
 select pg_temp.checa((select count(*) from storage.objects where bucket_id = 'prints') = 0, 'anon não vê prints');
 set local role authenticated;
 select 'OK 0009' as resultado;

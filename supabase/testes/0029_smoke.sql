@@ -72,7 +72,7 @@ insert into t_ids select 'contrib', public.contribuir_upkeep((select v from t_id
 select pg_temp.como('aaaaaaaa-0000-0000-0000-000000000005');
 insert into t_ids select 'raid', public.registrar_loot(current_date,'Base Y',array['aaaaaaaa-1111-0000-0000-000000000003']::uuid[],'[{"item":"C4","qtd":1}]');
 set local role anon;
-select pg_temp.como('');
+select set_config('request.jwt.claims', '{"role":"anon"}', true);
 select public.candidatar('teste-smoke-a','Novato','55550001','oi',null);
 set local role authenticated;
 -- líder supremo vê tudo
