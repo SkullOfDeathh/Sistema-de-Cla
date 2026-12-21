@@ -28,7 +28,7 @@ export function aplicarTema(cla, slug) {
   const tema = (cla && cla.tema) || {};
   const raiz = document.documentElement.style;
   const fundo = HEX.test(tema.fundo || "") ? tema.fundo : "#070b14";
-  const destaque = HEX.test(tema.destaque || "") ? tema.destaque : "#1e6fd9";
+  const destaque = HEX.test(tema.destaque || "") ? tema.destaque : "#1a56b8";
   raiz.setProperty("--fundo", fundo);
   raiz.setProperty("--destaque", destaque);
   raiz.setProperty("--destaque-texto", destaqueLegivel(destaque, fundo));

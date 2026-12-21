@@ -13,9 +13,9 @@
   --linha-forte: rgba(232, 238, 248, 0.22);
   --texto: #e8eef8;
   --texto-fraco: #9aa8c0;
-  --destaque: #1e6fd9;          /* fundo de botão / faixa */
+  --destaque: #1a56b8;          /* fundo de botão / faixa */
   --destaque-texto: #5aa2ff;    /* azul legível sobre o fundo (AA) */
-  --destaque-fundo: rgba(30, 111, 217, 0.16);
+  --destaque-fundo: rgba(26, 86, 184, 0.16);
   --sobre-destaque: #ffffff;
   --ok: #4cc27f;
   --ok-fundo: rgba(76, 194, 127, 0.14);
@@ -42,7 +42,7 @@ body {
   font-family: var(--fonte);
   font-size: 1rem;
   line-height: 1.5;
-  -webkit-tap-highlight-color: rgba(30, 111, 217, 0.18);
+  -webkit-tap-highlight-color: rgba(26, 86, 184, 0.18);
   touch-action: manipulation;
   overflow-x: hidden;
 }
@@ -355,3 +355,73 @@ fieldset.sem-borda legend { padding: 0; }
 h4 { font-family: var(--fonte-display); font-size: 1rem; margin: 0; }
 .icone-recurso { display: inline-block; width: 22px; height: 22px; object-fit: contain; vertical-align: -5px; }
 .campo label { display: flex; align-items: center; gap: 6px; min-height: 24px; }
+
+/* ============================================================
+   MOVIMENTO (v3) — só transform/opacity; desligado para quem
+   pede menos movimento no sistema.
+   ============================================================ */
+@media (prefers-reduced-motion: no-preference) {
+  :root { --suave: cubic-bezier(0.22, 1, 0.36, 1); }
+
+  /* telas entram subindo de leve; itens entram em cascata */
+  .tela { animation: m-entrar 0.38s var(--suave) both; }
+  .tela-corpo > *, .lista > li, .pilha > * { animation: m-entrar 0.42s var(--suave) both; }
+  .lista > li:nth-child(2), .pilha > *:nth-child(2), .tela-corpo > *:nth-child(2) { animation-delay: 0.04s; }
+  .lista > li:nth-child(3), .pilha > *:nth-child(3), .tela-corpo > *:nth-child(3) { animation-delay: 0.08s; }
+  .lista > li:nth-child(4), .pilha > *:nth-child(4), .tela-corpo > *:nth-child(4) { animation-delay: 0.12s; }
+  .lista > li:nth-child(5), .pilha > *:nth-child(5) { animation-delay: 0.16s; }
+  .lista > li:nth-child(n+6), .pilha > *:nth-child(n+6) { animation-delay: 0.2s; }
+
+  /* logo respira com brilho azul na entrada */
+  .entrada-marca img { animation: m-logo 0.7s var(--suave) both, m-brilho 4s ease-in-out 0.7s infinite; }
+  .entrada-marca h1, .entrada-marca p { animation: m-entrar 0.5s var(--suave) 0.15s both; }
+  .marca img, #logo-cla { transition: transform 0.25s var(--suave); }
+  .marca:hover img, .marca:active #logo-cla { transform: rotate(-4deg) scale(1.06); }
+
+  /* botões: brilho que passa ao tocar, afunda ao apertar */
+  .botao { position: relative; overflow: hidden; transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.18s var(--suave), box-shadow 0.2s ease; }
+  .botao-cheio:hover { box-shadow: 0 6px 22px color-mix(in srgb, var(--destaque) 40%, transparent); }
+  .botao:active { transform: scale(0.96); }
+  .botao-cheio::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.22) 50%, transparent 70%); transform: translateX(-120%); pointer-events: none; }
+  .botao-cheio:active::after, .botao-cheio:hover::after { transform: translateX(120%); transition: transform 0.6s var(--suave); }
+
+  /* linhas e cartões reagem ao toque */
+  .linha, .bloco, .carteirinha, .menu-item { transition: transform 0.18s var(--suave), background-color 0.15s ease, border-color 0.15s ease; }
+  .linha:active, .menu-item:active { transform: scale(0.985); }
+  .carteirinha { animation: m-carta 0.6s var(--suave) both; }
+
+  /* barra de progresso enche ao aparecer */
+  .barra-progresso > span { animation: m-encher 0.9s var(--suave) 0.15s both; }
+  .barra-progresso.cheia > span { animation: m-encher 0.9s var(--suave) 0.15s both, m-ok 1.2s ease 1.05s; }
+
+  /* número grande da falta "conta" ao entrar */
+  .heroi-numero { animation: m-numero 0.6s var(--suave) both; }
+
+  /* barra inferior: pílula ativa desliza, ícone pula */
+  .barra [aria-current="page"]::before { animation: m-pilula 0.35s var(--suave) both; }
+  .barra [aria-current="page"] svg { animation: m-pulo 0.4s var(--suave); }
+  .barra .contador, .contador-menu { animation: m-pop 0.4s var(--suave) both; }
+
+  /* avisos deslizam; selos aparecem */
+  .aviso { animation: m-aviso 0.35s var(--suave) both; }
+  .selo { animation: m-pop 0.35s var(--suave) both; }
+  .estado { animation: m-entrar 0.4s var(--suave) both; }
+
+  /* carregamento com brilho azul */
+  .girando { border-top-color: var(--destaque) !important; }
+}
+
+@keyframes m-entrar { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes m-logo { from { opacity: 0; transform: translateY(-8px) scale(0.88); } to { opacity: 1; transform: none; } }
+@keyframes m-brilho {
+  0%, 100% { filter: drop-shadow(0 6px 24px color-mix(in srgb, var(--destaque) 45%, transparent)); }
+  50%      { filter: drop-shadow(0 6px 38px color-mix(in srgb, var(--destaque) 80%, transparent)); }
+}
+@keyframes m-carta { from { opacity: 0; transform: perspective(700px) rotateX(14deg) translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes m-encher { from { transform: scaleX(0); } }
+@keyframes m-ok { 0%, 100% { filter: none; } 40% { filter: brightness(1.4); } }
+@keyframes m-numero { from { opacity: 0; transform: scale(0.8); letter-spacing: 0.1em; } to { opacity: 1; transform: none; } }
+@keyframes m-pilula { from { transform: scaleX(0); } }
+@keyframes m-pulo { 40% { transform: translateY(-3px); } }
+@keyframes m-pop { from { transform: scale(0.4); opacity: 0; } 70% { transform: scale(1.12); } to { transform: none; opacity: 1; } }
+@keyframes m-aviso { from { opacity: 0; transform: translateY(-12px) scale(0.98); } to { opacity: 1; transform: none; } }
