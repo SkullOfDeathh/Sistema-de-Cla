@@ -341,6 +341,8 @@ create or replace view public.pedidos_promocao_lideranca with (security_invoker 
   select * from public.pedidos_promocao_lideranca_lista();
 revoke all on public.pedidos_promocao_lideranca from anon;
 grant select on public.pedidos_promocao_lideranca to authenticated;
+-- views só de leitura
+revoke insert, update, delete, truncate on public.membros_publico, public.pedidos_promocao_lideranca from authenticated;
 
 -- ============================================================
 -- RPCs DE FUNDAÇÃO

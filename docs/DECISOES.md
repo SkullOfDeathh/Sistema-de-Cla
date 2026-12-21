@@ -52,3 +52,4 @@
 | farm | Medalhas concedidas/anuladas por quem tem `farm_metas` (não existe permissão própria); ninguém dá medalha à própria ficha, salvo o supremo; destaques são calculados na hora (não gravam) | Evitar permissão nova no catálogo; destaque é derivado das entregas aprovadas |
 | storage | Bucket `prints` também guarda prints dos módulos; liderança com qualquer permissão de aprovar/conferir (entrada, farm, cofre, loot, upkeep, defesa, battle) ou `relatorios_ver` lê os prints do clã; cada um lê os próprios | Um bucket só, caminho `<cla_id>/<user_id>/arquivo` |
 | storage | Sem update/delete em prints para clientes | "Nada se apaga"; print novo = arquivo novo |
+| seed | Clã Dead com meta **diária** e só madeira/sulfur/gasolina ativos (pedra/metal desligados); ícones do DEAD FARM copiados para `web/temas/dead/` | Regra do dono no DEAD FARM v55 ("a meta zera todo dia") e recursos que o Dead já farma |

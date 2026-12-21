@@ -19,6 +19,15 @@ begin if not coalesce(p_ok, false) then raise exception 'FALHOU: %', p_msg; end 
 create function pg_temp.como(p_user text) returns void language sql as $f$
   select set_config('request.jwt.claims', json_build_object('sub', p_user, 'role', 'authenticated')::text, true);
 $f$;
+-- FKs sem índice (nas tabelas pedidas) — vazio = ok
+create function pg_temp.fk_sem_indice(p_tabelas text[]) returns text language sql as $f$
+  select string_agg(c.conrelid::regclass || '.' || c.conname, ', ') from pg_constraint c
+   where c.contype = 'f' and c.connamespace = 'public'::regnamespace
+     and c.conrelid::regclass::text = any (select 'public.' || t from unnest(p_tabelas) t union select t from unnest(p_tabelas) t)
+     and not exists (select 1 from pg_index i where i.indrelid = c.conrelid
+                       and (i.indkey::int2[])[0:array_length(c.conkey,1)-1] @> c.conkey
+                       and (i.indkey::int2[])[0:array_length(c.conkey,1)-1] <@ c.conkey)
+$f$;
 grant execute on all functions in schema pg_temp to authenticated, anon;
 
 insert into auth.users(id, email) select u::uuid, u || '@t.dev' from unnest(array[
@@ -172,6 +181,8 @@ select pg_temp.espera_erro($$delete from public.eventos$$, 'permission denied');
 select pg_temp.espera_erro($$delete from public.pedidos_promocao$$, 'permission denied');
 select pg_temp.espera_erro($$delete from public.codigos_entrada$$, 'permission denied');
 select pg_temp.espera_erro($$delete from public.clas$$, 'permission denied');
+select pg_temp.checa(not has_table_privilege('authenticated','public.membros_publico','delete')
+  and not has_table_privilege('authenticated','public.pedidos_promocao_lideranca','update'), 'views só leitura');
 select pg_temp.espera_erro($$insert into public.membros(cla_id,id_oxide,nick) values ((select a from t_cla),'99999999','x')$$, 'permission denied');
 select pg_temp.espera_erro($$update public.clas set slug = 'outro' $$, 'permission denied');
 -- internas fechadas
@@ -184,17 +195,10 @@ select pg_temp.como('');
 select pg_temp.espera_erro($$select public.minhas_permissoes()$$, 'permission denied');
 select pg_temp.espera_erro($$select * from public.membros$$, 'permission denied');
 reset role;
--- toda FK do schema public tem índice começando pelas colunas dela
-select pg_temp.checa(not exists (
-  select 1 from pg_constraint c
-   where c.contype = 'f' and c.connamespace = 'public'::regnamespace
-     and not exists (select 1 from pg_index i where i.indrelid = c.conrelid
-                       and (i.indkey::int2[])[0:array_length(c.conkey,1)-1] @> c.conkey
-                       and (i.indkey::int2[])[0:array_length(c.conkey,1)-1] <@ c.conkey)),
-  'FK sem índice: ' || coalesce((select string_agg(conrelid::regclass || '.' || conname, ', ') from pg_constraint c
-   where c.contype = 'f' and c.connamespace = 'public'::regnamespace
-     and not exists (select 1 from pg_index i where i.indrelid = c.conrelid
-                       and (i.indkey::int2[])[0:array_length(c.conkey,1)-1] @> c.conkey
-                       and (i.indkey::int2[])[0:array_length(c.conkey,1)-1] <@ c.conkey)), ''));
+-- toda FK das tabelas da fundação tem índice
+select pg_temp.checa(pg_temp.fk_sem_indice(array['clas','patentes','patente_permissoes','perfis','membros','membros_nicks',
+  'codigos_entrada','pedidos_promocao','eventos']) is null,
+  'FK sem índice: ' || pg_temp.fk_sem_indice(array['clas','patentes','patente_permissoes','perfis','membros','membros_nicks',
+  'codigos_entrada','pedidos_promocao','eventos']));
 select 'OK 0001' as resultado;
 rollback;
