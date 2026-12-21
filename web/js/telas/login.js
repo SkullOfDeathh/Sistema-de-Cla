@@ -8,7 +8,7 @@ export function render(main, ctx) {
   let modo = "entrar"; // entrar | criar | esqueci
 
   const msg = h("p", { class: "erro-campo", role: "alert", hidden: true });
-  const nome = h("input", { type: "text", name: "nome", autocomplete: "nickname", maxlength: "40", placeholder: "Ex.: SkullOfDeath…", spellcheck: "false" });
+  const nome = h("input", { type: "text", name: "nome", autocomplete: "nickname", maxlength: "40", placeholder: "Ex.: 4Alvs", spellcheck: "false" });
   const email = h("input", { type: "email", name: "email", autocomplete: "email", inputmode: "email", required: true, placeholder: "voce@email.com", spellcheck: "false" });
   const senha = h("input", { type: "password", name: "senha", autocomplete: "current-password", required: true, minlength: "6" });
   const campoNome = campo("Seu nome no clã", nome, "Pode ser o nick do jogo. Dá para mudar depois.");
