@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval' blob:; worker-src 'self' blob: https://cdn.jsdelivr.net; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdn.jsdelivr.net blob: data:; img-src 'self' data: blob: https://*.supabase.co; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; base-uri 'self'; form-action 'self'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#0b0b0d">
+<meta name="color-scheme" content="dark">
+<title>Clã</title>
+<link rel="icon" type="image/png" href="temas/dead/favicon-64.png" id="link-favicon">
+<link rel="apple-touch-icon" href="temas/dead/apple-touch-icon.png" id="link-apple">
+<link rel="manifest" href="temas/dead/manifest.json" id="link-manifest">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/app.css?v=1">
+<script type="module" src="js/app.js?v=1"></script>
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="topo" id="topo" hidden>
+  <a class="marca" href="#" id="marca">
+    <img id="logo-cla" src="temas/dead/logo.png" alt="" width="36" height="44">
+    <span class="marca-nome" id="nome-cla" translate="no">Clã</span>
+  </a>
+  <span class="topo-titulo" id="titulo-tela" aria-live="polite"></span>
+  <button type="button" class="botao-icone" id="btn-conta" aria-label="Conta e sair" hidden></button>
+</header>
+
+<main id="conteudo" tabindex="-1">
+  <div class="carregando-inicial" role="status">
+    <span class="girando" aria-hidden="true"></span>
+    <span>Carregando…</span>
+  </div>
+</main>
+
+<nav class="barra" id="barra" aria-label="Navegação principal" hidden></nav>
+
+<dialog class="folha" id="folha-mais" aria-labelledby="folha-mais-titulo">
+  <div class="folha-cabeca">
+    <h2 id="folha-mais-titulo">Menu</h2>
+    <button type="button" class="botao-icone" data-fechar aria-label="Fechar menu"></button>
+  </div>
+  <div class="folha-corpo" id="folha-mais-corpo"></div>
+</dialog>
+
+<dialog class="folha" id="folha-confirmar" aria-labelledby="confirmar-titulo">
+  <form method="dialog" class="folha-corpo" id="confirmar-form">
+    <h2 id="confirmar-titulo"></h2>
+    <p id="confirmar-texto"></p>
+    <div id="confirmar-extra"></div>
+    <div class="acoes">
+      <button type="submit" value="nao" class="botao botao-fantasma" id="confirmar-nao">Voltar</button>
+      <button type="submit" value="sim" class="botao" id="confirmar-sim">Confirmar</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="avisos" id="avisos" aria-live="polite" aria-atomic="false"></div>
+<noscript><p class="noscript">Liga o JavaScript do navegador para usar o site do clã.</p></noscript>
+</body>
+</html>

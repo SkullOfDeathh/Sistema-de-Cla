@@ -53,3 +53,13 @@
 | storage | Bucket `prints` também guarda prints dos módulos; liderança com qualquer permissão de aprovar/conferir (entrada, farm, cofre, loot, upkeep, defesa, battle) ou `relatorios_ver` lê os prints do clã; cada um lê os próprios | Um bucket só, caminho `<cla_id>/<user_id>/arquivo` |
 | storage | Sem update/delete em prints para clientes | "Nada se apaga"; print novo = arquivo novo |
 | seed | Clã Dead com meta **diária** e só madeira/sulfur/gasolina ativos (pedra/metal desligados); ícones do DEAD FARM copiados para `web/temas/dead/` | Regra do dono no DEAD FARM v55 ("a meta zera todo dia") e recursos que o Dead já farma |
+| front | `clas.tema` aceito como `{fundo, superficie, texto, destaque, logo, nome_curto}` (cores #rrggbb; logo = arquivo em `web/temas/<slug>/`); valor fora do formato é ignorado e o texto em vermelho é clareado até contraste AA | Formato do tema não estava definido; evita injeção de CSS e texto ilegível |
+| front | supabase-js fixado em `@2.121.0` e Tesseract.js em `@5.1.1` (+ `@tesseract.js-data/eng@1.0.0`) no jsdelivr | Versão fixa não muda sozinha em produção; continua sendo a v2 pedida |
+| front | Modo demonstração `?demo=1` (dados falsos em memória, `web/js/demo.js`) só liga em localhost/127.0.0.1; nunca carrega em produção | Banco vazio; permite ver e testar telas sem servidor |
+| front | Início do seguidor não consulta nada; a tela "Tenho um código" lê só o último pedido do próprio usuário (colunas sem `blacklist`) para não pedir duas vezes | Regra 1 trata de ID/blacklist; o próprio pedido é dado do usuário |
+| front | Print do perfil é obrigatório no pedido de promoção; prints são reduzidos para JPEG ≤1600px antes do upload; hash SHA-256 é do arquivo ORIGINAL | Regra 2 (nick confirmado por print); bucket tem limite de 5 MB; mesmo print = mesmo hash |
+| front | OCR de entrega: número na mesma linha do nome do recurso vai direto para o campo dele; o resto vira botão "usar no próximo campo vazio" | Evita preencher recurso errado por ordem |
+| front | Barra inferior: membro = Hoje · Registrar · Entregas · Ficha · Mais; liderança = Hoje · Registrar · Fila · Fichas · Mais | Padrão do DEAD FARM (máx. 5) |
+| front | Fila do líder decide na hora (Aprovar/Recusar) entrega, cofre, loot, upkeep e craft; promoção fica no cartão com validação; candidatura abre Recrutamento | Contrato `area → RPC` do PLANO |
+| front | Loot: só "Dividir igual" (sobra vai 1 a 1 para os primeiros); divisão manual por item fica para depois | Cobre o caso comum sem tela pesada |
+| front | Página pública `#recrutar` não usa sessão: quem está logado e abre o link vê a mesma página pública | Simplicidade; nenhuma consulta além de `vagas_abertas`/`candidatar` |
