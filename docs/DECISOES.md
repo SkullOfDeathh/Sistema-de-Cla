@@ -41,3 +41,4 @@
 | recrutamento | Limites extras: 30 candidaturas por clã por hora; nick 2–40, mensagem ≤500, contato ≤100; aceitar não cria membro (usa código de entrada) | Anti-spam; promoção segue regra 2 |
 | módulos | 0021 (ausências/medalhas) não criada | PLANO atribui `avisar_ausencia` e `medalhas` ao farm (0002–0009) |
 | módulos | `pendencias_modulos()` (0029) para a fila do líder; `fila_lider()` do farm deve fazer UNION com ela | Não havia seção "Extensão da fila_lider" no PLANO |
+| fundação | Coluna `pedidos_promocao.blacklist` fechada para clientes (grant por coluna); liderança (`aprovacoes_membros`) lê tudo pela view `pedidos_promocao_lideranca` | Seguidor não pode ver o resumo da blacklist sobre si mesmo |

@@ -171,6 +171,22 @@ create table public.eventos (
 );
 create index eventos_cla on public.eventos(cla_id, em desc);
 
+-- índices para todas as FKs (listas sempre filtram por cla_id)
+create index perfis_cla            on public.perfis(cla_id);
+create index patente_perm_cla      on public.patente_permissoes(cla_id);
+create index patente_perm_perm     on public.patente_permissoes(permissao);
+create index membros_patente       on public.membros(patente_id);
+create index if not exists membros_alt_de on public.membros(alt_de) where alt_de is not null;
+create index membros_nicks_membro  on public.membros_nicks(membro_id, desde desc);
+create index membros_nicks_cla     on public.membros_nicks(cla_id);
+create index codigos_cla           on public.codigos_entrada(cla_id, criado_em desc);
+create index codigos_criado_por    on public.codigos_entrada(criado_por);
+create index codigos_usado_por     on public.codigos_entrada(usado_por) where usado_por is not null;
+create index pedidos_cla           on public.pedidos_promocao(cla_id, status, criado_em desc);
+create index pedidos_user          on public.pedidos_promocao(user_id, status);
+create index pedidos_codigo        on public.pedidos_promocao(codigo_id);
+create index pedidos_decidido_por  on public.pedidos_promocao(decidido_por) where decidido_por is not null;
+
 -- ============================================================
 -- FUNÇÕES AUXILIARES (security definer, search_path fixo)
 -- ============================================================
@@ -288,6 +304,12 @@ revoke insert, update on public.clas, public.perfis, public.patentes from authen
 grant update (nome, tag, tema, config) on public.clas to authenticated;
 grant update (display_name) on public.perfis to authenticated;
 grant insert (cla_id, nome, ordem, cor, ativa), update (nome, ordem, cor, ativa) on public.patentes to authenticated;
+-- pedidos_promocao: o próprio seguidor NÃO lê o resumo da blacklist sobre si.
+-- Cliente lê a tabela sem a coluna `blacklist` (selecionar colunas, não `*`);
+-- a liderança lê tudo pela view `pedidos_promocao_lideranca`.
+revoke select on public.pedidos_promocao from authenticated;
+grant select (id, cla_id, user_id, codigo_id, id_oxide, nick, print_path, ocr_nick, ocr_id, ocr_confianca,
+  validacao, validado_em, status, decidido_por, decidido_em, motivo, criado_em) on public.pedidos_promocao to authenticated;
 
 -- view pública de membros (sem idade, sem ID de outros) — membro comum usa esta
 create or replace function public.membros_publico_lista()
@@ -307,6 +329,18 @@ create or replace view public.membros_publico with (security_invoker = true) as
   select * from public.membros_publico_lista();
 revoke all on public.membros_publico from anon;
 grant select on public.membros_publico to authenticated;
+
+-- pedidos completos (com blacklist) só para quem aprova membros
+create or replace function public.pedidos_promocao_lideranca_lista()
+returns setof public.pedidos_promocao
+language sql stable security definer set search_path = public as $$
+  select * from public.pedidos_promocao
+   where cla_id = public.meu_cla() and public.tem_permissao('aprovacoes_membros')
+$$;
+create or replace view public.pedidos_promocao_lideranca with (security_invoker = true) as
+  select * from public.pedidos_promocao_lideranca_lista();
+revoke all on public.pedidos_promocao_lideranca from anon;
+grant select on public.pedidos_promocao_lideranca to authenticated;
 
 -- ============================================================
 -- RPCs DE FUNDAÇÃO
