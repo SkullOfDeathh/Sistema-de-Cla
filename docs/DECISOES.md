@@ -49,3 +49,4 @@
 | farm | Status calculado tem 5º valor `ausente` (ausência ativa hoje); dias de ausência não contam para risco/inativo | "Ausência avisada pausa" do PLANO |
 | farm | `status_membros()` liberado para `relatorios_ver`, `membros_gerenciar` ou `farm_aprovar_entregas`; ranking visível a todo membro | Oficial aprova entregas e precisa ver quem está em risco |
 | farm | Semana começa na segunda, fuso America/Sao_Paulo | Padrão BR; igual ao DEAD FARM |
+| farm | Medalhas concedidas/anuladas por quem tem `farm_metas` (não existe permissão própria); ninguém dá medalha à própria ficha, salvo o supremo; destaques são calculados na hora (não gravam) | Evitar permissão nova no catálogo; destaque é derivado das entregas aprovadas |
