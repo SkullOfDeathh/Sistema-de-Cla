@@ -34,7 +34,7 @@ export function criarDemo(site) {
   ];
   const M = Object.fromEntries(membros.map((m) => [m.nick, m.id]));
   const recursos = [
-    { id: uid(), cla_id: CLA, chave: "pedra", nome: "Pedra", icone: null, ativo: true, ordem: 1 },
+    { id: uid(), cla_id: CLA, chave: "pedra", nome: "Pedra", icone: "icone-pedra.png", ativo: true, ordem: 1 },
     { id: uid(), cla_id: CLA, chave: "madeira", nome: "Madeira", icone: "icone-madeira.png", ativo: true, ordem: 2 },
     { id: uid(), cla_id: CLA, chave: "enxofre", nome: "Enxofre", icone: "icone-sulfur.png", ativo: true, ordem: 3 },
   ];
@@ -42,7 +42,7 @@ export function criarDemo(site) {
   const ent = (nick, itens, status, d, extra = {}) => ({ id: uid(), cla_id: CLA, membro_id: M[nick], nick, itens, status, print_path: null, print_hash: null, print_repetido: false, criado_em: diasAtras(0, 2 + d), motivo: null, corrige_id: null, ...extra });
 
   const db = {
-    clas: [{ id: CLA, slug: site.slug, nome: "Clã Lobo", tag: "LOBO", tema: { fundo: "#070b14", superficie: "#0f1626", texto: "#e8eef8", destaque: "#1a56b8", nome_curto: "Clã Lobo" }, config: { meta_periodo: "semanal", dias_risco: 3, dias_inativo: 7, modulos: { cofre: true, loot: true, wipe: true, defesa: true, battle: true, aliancas: true, upkeep: true, sucessao: true, alts: true, calendario: true, recrutamento: true, ocr: true } } }],
+    clas: [{ id: CLA, slug: site.slug, nome: "Clã Lobo", tag: "LOBO", tema: { fundo: "#070708", superficie: "#141416", texto: "#F2F2F4", destaque: "#077DFC", nome_curto: "Clã Lobo", logo: "logo.png", logo_claro: "logo-claro.png", logo_escuro: "logo-escuro.png" }, config: { meta_periodo: "semanal", dias_risco: 3, dias_inativo: 7, modulos: { cofre: true, loot: true, wipe: true, defesa: true, battle: true, aliancas: true, upkeep: true, sucessao: true, alts: true, calendario: true, recrutamento: true, ocr: true } } }],
     permissoes: PERMS_TODAS.map((k) => ({ chave: k, modulo: k.split("_")[0] === "dados" || k.split("_")[0] === "aprovacoes" || k.split("_")[0] === "codigos" ? "membros" : k.split("_")[0], descricao: DESCR[k] })),
     patentes, patente_permissoes: pp, membros,
     perfis: [
@@ -274,12 +274,16 @@ export function criarDemo(site) {
     minha_situacao: () => situacaoDe(meuMembro()?.id),
     ranking: ({ p_periodo }) => {
       const ini = inicioPeriodo(p_periodo === "dia" ? "dia" : "semana");
-      const tot = {};
-      for (const e of db.entregas.filter((e) => e.status === "aprovado" && e.criado_em >= ini)) tot[e.membro_id] = (tot[e.membro_id] || 0) + e.itens.reduce((s, i) => s + i.qtd, 0);
+      const tot = {}, por = {}, ult = {};
+      for (const e of db.entregas.filter((e) => e.status === "aprovado" && e.criado_em >= ini)) {
+        tot[e.membro_id] = (tot[e.membro_id] || 0) + e.itens.reduce((s, i) => s + i.qtd, 0);
+        if (!ult[e.membro_id] || e.criado_em > ult[e.membro_id]) ult[e.membro_id] = e.criado_em;
+        for (const i of e.itens) { por[e.membro_id] ||= {}; por[e.membro_id][i.recurso_id] = (por[e.membro_id][i.recurso_id] || 0) + i.qtd; }
+      }
       return db.membros.filter((m) => m.status !== "saiu").map((m) => {
-        const s = situacaoDe(m.id);
-        return { membro_id: m.id, nick: m.nick, grupo: m.grupo, total: tot[m.id] || 0, itens: [] };
-      }).sort((a, b) => b.total - a.total).map((r, i) => ({ ...r, posicao: i + 1 }));
+        const itens = db.recursos.filter((r) => por[m.id]?.[r.id]).map((r) => ({ recurso_id: r.id, recurso: r.nome, icone: r.icone, qtd: por[m.id][r.id] }));
+        return { membro_id: m.id, nick: m.nick, grupo: m.grupo, total: tot[m.id] || 0, itens };
+      }).sort((a, b) => b.total - a.total || String(ult[a.membro_id] || "~").localeCompare(String(ult[b.membro_id] || "~"))).map((r, i) => ({ ...r, posicao: i + 1 }));
     },
     status_membros: () => { exigir(tem("relatorios_ver") ? "relatorios_ver" : "membros_gerenciar"); return statusMembros(); },
     texto_cobranca: ({ p_membro }) => {

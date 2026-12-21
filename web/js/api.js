@@ -8,7 +8,8 @@ let cliente = null;
 let demo = null;
 
 export function ehDemo(loc = window.location) {
-  const local = loc.hostname === "localhost" || loc.hostname === "127.0.0.1";
+  // demo (dados falsos, só em memória): localhost e prévias da Vercel; nunca no endereço de produção
+  const local = loc.hostname === "localhost" || loc.hostname === "127.0.0.1" || /^cla-piloto-.+\.vercel\.app$/.test(loc.hostname);
   return local && new URLSearchParams(loc.search).get("demo") === "1";
 }
 

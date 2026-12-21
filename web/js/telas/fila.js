@@ -11,7 +11,7 @@ const VALIDACAO = {
 };
 
 export async function render(main, ctx) {
-  const { raiz, corpo } = tela("Fila do líder", "Tudo que espera sua decisão, num lugar só.");
+  const { raiz, corpo } = tela("Liderança", "Tudo que espera sua decisão, num lugar só.");
   main.appendChild(raiz);
   const areaPedidos = h("div");
   const areaOutros = h("div");
@@ -37,8 +37,22 @@ export async function render(main, ctx) {
   comEstados(areaOutros, () => carregarFila(), (fila) => {
     const outros = (fila || []).filter((f) => (f.tipo || f.area) !== "promocao");
     if (!outros.length) { areaOutros.appendChild(vazio("Nada pendente", "Entregas, cofre e loot esperando decisão aparecem aqui.")); return; }
-    const lista = h("ul", { class: "lista" });
-    for (const f of outros) lista.appendChild(h("li", null, itemFila(f, ctx)));
+    // filtros por tipo (só aparência: a lista é a mesma de fila_lider)
+    const tipos = new Map();
+    for (const f of outros) { const t = f.tipo || f.area || "outro"; tipos.set(t, (tipos.get(t) || 0) + 1); }
+    const lista = h("ul", { class: "lista fila-lista" });
+    const itens = outros.map((f) => { const li = h("li", { dataset: { tipo: f.tipo || f.area || "outro" } }, itemFila(f, ctx)); lista.appendChild(li); return li; });
+    if (tipos.size > 1) {
+      const chips = h("div", { class: "chips", role: "group", "aria-label": "Filtrar pendências" });
+      const marcar = (alvo, tipo) => {
+        chips.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === alvo)));
+        itens.forEach((li) => { li.hidden = tipo !== null && li.dataset.tipo !== tipo; });
+      };
+      const todos = h("button", { type: "button", class: "chip", "aria-pressed": "true", onclick: (ev) => marcar(ev.currentTarget, null) }, "Tudo ", h("span", { class: "chip-n" }, String(outros.length)));
+      chips.appendChild(todos);
+      for (const [t, n] of tipos) chips.appendChild(h("button", { type: "button", class: "chip", "aria-pressed": "false", onclick: (ev) => marcar(ev.currentTarget, t) }, `${ROTULO_TIPO[t] || t} `, h("span", { class: "chip-n" }, String(n))));
+      areaOutros.appendChild(chips);
+    }
     areaOutros.appendChild(lista);
   });
 }
@@ -73,7 +87,7 @@ function itemFila(f, ctx) {
   const titulo = f.titulo || f.resumo || f.descricao || ROTULO_TIPO[tipo] || "Pendência";
   const quem = f.nick || f.membro_nick || f.quem || "";
   const d = DECISAO[tipo];
-  const caixa = h("div", { class: "linha" });
+  const caixa = h("div", { class: "linha fila-item" });
   const decidir = async (botao, aprovar) => {
     let motivo = null;
     if (!aprovar) {

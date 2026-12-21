@@ -145,6 +145,17 @@ async function carregarContexto() {
   ctx.papel = membro && membro.status !== "saiu" ? "membro" : "seguidor";
 }
 
+// O nome da tela só aparece no topo quando o título grande sai da vista (evita repetir o h1).
+let obsTitulo = null;
+function observarTitulo() {
+  obsTitulo?.disconnect();
+  const h1 = main.querySelector(".tela-cabeca h1");
+  topo.classList.toggle("mostra-titulo", !h1);
+  if (!h1 || !("IntersectionObserver" in window)) return;
+  obsTitulo = new IntersectionObserver(([e]) => topo.classList.toggle("mostra-titulo", !e.isIntersecting), { rootMargin: "-64px 0px 0px 0px" });
+  obsTitulo.observe(h1);
+}
+
 // ---------------- cromo (topo, barra, menu) ----------------
 function montarCromo() {
   topo.hidden = false;
@@ -295,6 +306,10 @@ async function rotear() {
     limpar(main).appendChild(erroBloco(mensagemErro(e), () => rotear()));
   }
   if (minha === geracao) {
+    observarTitulo();
+    // Linhas entram em cascata só na chegada da tela; filtrar e buscar depois não repete a animação.
+    const t = main.querySelector(".tela");
+    if (t) { t.classList.add("tela-nova"); setTimeout(() => t.classList.remove("tela-nova"), 900); }
     window.scrollTo(0, 0);
     main.focus({ preventScroll: true });
   }

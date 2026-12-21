@@ -28,7 +28,7 @@ export const NAVEGACAO = [
   { id: "loot", rotulo: "Loot de raid", curto: "Loot", grupo: "Clã", icone: "loot", modulo: "loot", tela: () => import("./telas/loot.js") },
 
   // ---- gestão ----
-  { id: "fila", rotulo: "Fila do líder", curto: "Fila", grupo: "Gestão", icone: "fila", permissao: ["aprovacoes_membros", "farm_aprovar_entregas", "relatorios_ver", "cofre_aprovar", "loot_aprovar"], barra: { lideranca: 3 }, badge: "fila", tela: () => import("./telas/fila.js") },
+  { id: "fila", rotulo: "Liderança", curto: "Liderança", grupo: "Gestão", icone: "fila", permissao: ["aprovacoes_membros", "farm_aprovar_entregas", "relatorios_ver", "cofre_aprovar", "loot_aprovar"], barra: { lideranca: 3 }, badge: "fila", tela: () => import("./telas/fila.js") },
   { id: "aprovar-entregas", rotulo: "Aprovar entregas", curto: "Aprovar", grupo: "Gestão", icone: "aprovar", permissao: ["farm_aprovar_entregas"], badge: "entregas", tela: () => import("./telas/aprovar-entregas.js") },
   { id: "status", rotulo: "Status dos membros", curto: "Status", grupo: "Gestão", icone: "status", permissao: ["relatorios_ver", "membros_gerenciar"], tela: () => import("./telas/status.js") },
   { id: "metas", rotulo: "Metas e recursos", curto: "Metas", grupo: "Gestão", icone: "metas", permissao: ["farm_metas"], tela: () => import("./telas/metas.js") },

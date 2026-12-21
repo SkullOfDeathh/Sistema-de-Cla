@@ -2,7 +2,7 @@
 // (skipWaiting + claim; o app recarrega quando não há formulário preenchido).
 // Estratégia: rede primeiro; cache só como reserva offline dos arquivos do app.
 // Nunca cacheia Supabase, CDN, nem nada que não seja GET do próprio site.
-const VERSAO = "clas-v8";
+const VERSAO = "clas-v16-design";
 const ARQUIVOS = [
   "./",
   "index.html",
@@ -45,6 +45,8 @@ const ARQUIVOS = [
   "js/telas/upkeep.js",
   "js/telas/wipe.js",
   "temas/lobo/logo.png",
+  "temas/lobo/logo-escuro.png",
+  "temas/lobo/logo-claro.png",
   "temas/lobo/icon-192.png",
   "temas/lobo/manifest.json",
   "temas/lobo/favicon-64.png"

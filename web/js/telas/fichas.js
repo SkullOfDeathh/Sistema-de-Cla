@@ -1,6 +1,6 @@
 // Fichas do clã: lista (membros_publico), detalhe com carteirinha, histórico de nicks e edição (editar_ficha).
 import * as api from "../api.js";
-import { h, tela, comEstados, vazio, campo, selecao, ocupado, avisar, falhou, seloStatus, dataHora, STATUS_FICHA, limpar, marcarErro } from "../ui.js";
+import { h, avatar, tela, comEstados, vazio, campo, selecao, ocupado, avisar, falhou, seloStatus, dataHora, STATUS_FICHA, limpar, marcarErro } from "../ui.js";
 import { carteirinha } from "./_comum.js";
 
 export async function render(main, ctx, param) {
@@ -17,9 +17,9 @@ export async function render(main, ctx, param) {
     const t = busca.value.trim().toLowerCase();
     const lista = todos.filter((m) => (filtro.value ? m.status === filtro.value : m.status !== "saiu") && (!t || m.nick.toLowerCase().includes(t)));
     area.appendChild(h("p", { class: "fraco pequeno", "aria-live": "polite" }, `${lista.length} ficha${lista.length === 1 ? "" : "s"}`));
-    if (!lista.length) { area.appendChild(vazio("Nenhuma ficha aqui", t ? "Tenta outro nick." : "Troca o filtro de status.")); return; }
+    if (!lista.length) { area.appendChild(vazio("Nenhuma ficha aqui", t ? "Tenta outro nick." : "Troca o filtro de status.", null, "fichas")); return; }
     area.appendChild(h("ul", { class: "lista" }, lista.map((m) => h("li", null,
-      h("a", { class: "linha", href: `#fichas/${m.id}` },
+      h("a", { class: "linha com-avatar", href: `#fichas/${m.id}` }, avatar(m.nick),
         h("div", { class: "linha-principal" },
           h("div", { class: "linha-titulo", translate: "no" }, m.nick),
           h("div", { class: "linha-sub" }, [m.patente || "Sem patente", m.grupo, m.id_oxide ? `ID ${m.id_oxide}` : null].filter(Boolean).join(" · "))),

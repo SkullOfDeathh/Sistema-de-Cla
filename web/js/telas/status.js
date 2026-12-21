@@ -1,6 +1,6 @@
 // Status dos membros (ativo / em risco / inativo / ausência avisada) + textos de cobrança prontos.
 import * as api from "../api.js";
-import { h, tela, comEstados, vazio, seloStatus, STATUS_ATIVIDADE, dataLonga, relativo, ocupado, falhou, copiar, confirmar } from "../ui.js";
+import { h, avatar, tela, comEstados, vazio, seloStatus, STATUS_ATIVIDADE, dataLonga, relativo, ocupado, falhou, copiar, confirmar } from "../ui.js";
 
 const ORDEM = ["inativo", "risco", "ausente", "ativo"];
 
@@ -39,10 +39,10 @@ export async function render(main, ctx) {
       if (!grupo.length) continue;
       area.appendChild(h("section", { class: "secao" },
         h("h2", null, `${STATUS_ATIVIDADE[st] || st} (${grupo.length})`),
-        h("ul", { class: "lista" }, grupo.map((m) => h("li", null, h("div", { class: "linha" },
+        h("ul", { class: "lista" }, grupo.map((m) => h("li", null, h("div", { class: "linha com-avatar" }, avatar(m.nick),
           h("div", { class: "linha-principal" },
             h("div", { class: "linha-titulo", translate: "no" }, m.nick),
-            h("div", { class: "linha-sub" }, m.ausente_ate ? `Ausente até ${dataLonga(m.ausente_ate)}${m.ausencia_motivo ? ` · ${m.ausencia_motivo}` : ""}` : m.ultima_entrega ? `Última entrega aprovada em ${dataLonga(m.ultima_entrega)}${m.dias_sem_entrega != null ? ` (${m.dias_sem_entrega} dia${m.dias_sem_entrega === 1 ? "" : "s"})` : ""}` : "Nenhuma entrega aprovada")),
+            h("div", { class: "linha-sub" }, m.ausente_ate ? `Ausente até ${dataLonga(m.ausente_ate)}${m.ausencia_motivo ? ` · ${m.ausencia_motivo}` : ""}` : m.ultima_entrega ? `Última entrega aprovada ${m.dias_sem_entrega === 0 ? "hoje" : m.dias_sem_entrega != null ? `há ${m.dias_sem_entrega} dia${m.dias_sem_entrega === 1 ? "" : "s"}` : `em ${dataLonga(m.ultima_entrega)}`}` : "Nenhuma entrega aprovada")),
           h("div", { class: "linha-lado acoes" }, seloStatus(st, STATUS_ATIVIDADE),
             st === "risco" || st === "inativo" ? h("button", { type: "button", class: "botao botao-fantasma botao-pequeno", "aria-label": `Texto de cobrança para ${m.nick}`, onclick: (ev) => ocupado(ev.currentTarget, async () => {
               try { await mostrarTexto(`Cobrança: ${m.nick}`, textoDe(await api.rpc("texto_cobranca", { p_membro: m.membro_id }))); }

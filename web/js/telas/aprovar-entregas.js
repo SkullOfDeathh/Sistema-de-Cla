@@ -1,7 +1,7 @@
 // Aprovar entregas (farm_aprovar_entregas): pendentes primeiro; aprovar em 1 toque, recusar com motivo.
 import * as api from "../api.js";
-import { h, tela, comEstados, vazio, dataHora, relativo, ocupado, avisar, falhou, pedirTexto, mensagemErro, seloStatus } from "../ui.js";
-import { recursosAtivos, itensTexto } from "./_comum.js";
+import { h, avatar, icone, tela, comEstados, vazio, dataHora, relativo, ocupado, avisar, falhou, pedirTexto, mensagemErro, seloStatus } from "../ui.js";
+import { recursosAtivos, itensTexto, itensChips } from "./_comum.js";
 
 export async function render(main, ctx) {
   const { raiz, corpo } = tela("Aprovar entregas", "A entrega só conta para a meta depois da sua aprovação.");
@@ -29,15 +29,16 @@ function cartao(e, recursos, nick, ctx) {
   const img = h("div");
   const eu = e.membro_id === ctx.membro?.id;
   const art = h("article", { class: "secao pedido", "aria-label": `Entrega de ${nick}` },
-    h("div", { class: "secao-titulo" }, h("h3", { class: "quebra", translate: "no" }, nick), h("small", null, relativo(e.criado_em))),
-    h("p", { class: "numero" }, h("strong", null, itensTexto(e.itens, recursos))),
-    h("p", { class: "fraco pequeno" }, `Enviada ${dataHora(e.criado_em)}`, e.corrige_id ? " · é correção de outra entrega" : ""),
+    h("div", { class: "pedido-cabeca" }, avatar(nick),
+      h("div", { class: "pedido-quem" }, h("h3", { class: "quebra", translate: "no" }, nick),
+        h("p", { class: "fraco pequeno" }, h("time", { datetime: e.criado_em, title: dataHora(e.criado_em) }, `Enviada ${relativo(e.criado_em)}`), e.corrige_id ? " · correção de outra entrega" : ""))),
+    itensChips(e.itens, recursos, ctx),
     e.print_repetido ? h("p", { class: "bloco bloco-alerta" }, "Esse print já foi usado em outra entrega. Confere antes de aprovar.") : null,
-    e.print_path ? h("button", { type: "button", class: "botao-link", onclick: async (ev) => {
+    e.print_path ? h("button", { type: "button", class: "botao botao-fantasma botao-pequeno botao-print", onclick: async (ev) => {
       ev.currentTarget.remove();
       try { img.appendChild(h("img", { class: "previa-print", src: await api.urlPrint(e.print_path), alt: `Print da entrega de ${nick}`, width: "360", height: "260", loading: "lazy" })); }
       catch (err) { img.appendChild(h("p", { class: "erro-campo" }, mensagemErro(err))); }
-    } }, "Ver print") : h("p", { class: "fraco pequeno" }, "Sem print."),
+    } }, icone("anexo"), "Ver print") : h("p", { class: "fraco pequeno" }, "Sem print."),
     img,
     eu ? h("p", { class: "fraco" }, "Essa entrega é sua: outro oficial decide.") : h("div", { class: "acoes" },
       h("button", { type: "button", class: "botao botao-fantasma", onclick: (ev) => decidir(ev.currentTarget, false) }, "Recusar"),

@@ -1,7 +1,7 @@
 // Registrar entrega (itens por recurso + print opcional com OCR de números).
 // #registrar/<id> = corrigir: gera entrega NOVA e anula a antiga (corrigir_entrega). Nada se apaga.
 import * as api from "../api.js";
-import { h, tela, campo, vazio, ocupado, avisar, marcarErro, num, comEstados, limpar, mensagemErro } from "../ui.js";
+import { h, tela, campo, vazio, ocupado, avisar, marcarErro, num, comEstados, limpar, mensagemErro, icone } from "../ui.js";
 import { recursosAtivos, campoPrint, avisoPrintRepetido, iconeRecurso } from "./_comum.js";
 
 export async function render(main, ctx, param) {
@@ -12,27 +12,78 @@ export async function render(main, ctx, param) {
   const area = h("div");
   corpo.appendChild(area);
   comEstados(area, async () => {
-    const [recursos, original] = await Promise.all([
+    const [recursos, original, situacao] = await Promise.all([
       recursosAtivos(),
       corrigindo ? api.ler("entregas", { select: "*", filtros: [["id", "eq", param]], um: true }) : null,
+      api.rpc("minha_situacao").catch(() => null),
     ]);
-    return { recursos, original };
-  }, ({ recursos, original }) => {
+    return { recursos, original, situacao };
+  }, ({ recursos, original, situacao }) => {
     if (!recursos.length) { area.appendChild(vazio("Nenhum recurso cadastrado", "A liderança precisa cadastrar os recursos do farm em Metas.")); return; }
     if (corrigindo && !original) { area.appendChild(vazio("Entrega não encontrada", "Volta para Minhas entregas.", h("a", { class: "botao botao-fantasma botao-pequeno", href: "#entregas" }, "Minhas entregas"))); return; }
     if (corrigindo && original.status === "aprovado") { area.appendChild(vazio("Entrega já aprovada", "Para corrigir uma entrega aprovada, chama um oficial.")); return; }
-    area.appendChild(formulario(ctx, recursos, original));
+    area.appendChild(formulario(ctx, recursos, original, situacao));
   });
 }
 
-function formulario(ctx, recursos, original) {
+function faltaPorRecurso(situacao) {
+  const r = Array.isArray(situacao) ? situacao[0] || {} : situacao || {};
+  const mapa = new Map();
+  for (const i of r.itens || []) if (Number(i.meta) > 0) mapa.set(i.recurso_id, { meta: Number(i.meta), falta: Number(i.falta ?? 0) });
+  return mapa;
+}
+
+function confirmacao(ctx, itens, recursos, corrigiu) {
+  const nome = new Map(recursos.map((r) => [r.id, r]));
+  const painel = h("section", { class: "confirmacao", role: "status", "aria-live": "polite", tabindex: "-1" },
+    h("div", { class: "carimbo", "aria-hidden": "true" }, icone("aprovar")),
+    h("h2", null, corrigiu ? "Correção enviada" : "Entrega enviada"),
+    h("p", { class: "fraco" }, "Fica pendente até um oficial aprovar. Só então conta na meta."),
+    h("ul", { class: "confirmacao-itens" }, itens.map((i) => h("li", null,
+      h("span", { class: "lobo-item-nome" }, iconeRecurso(nome.get(i.recurso_id), ctx), h("span", null, nome.get(i.recurso_id)?.nome || "Recurso")),
+      h("strong", { class: "numero" }, num(i.qtd))))),
+    h("div", { class: "acoes acoes-cheias" },
+      h("a", { class: "botao botao-cheio", href: "#entregas" }, "Ver minhas entregas"),
+      h("a", { class: "botao botao-fantasma", href: "#hoje" }, "Voltar para Hoje")));
+  return painel;
+}
+
+function formulario(ctx, recursos, original, situacao) {
+  const faltas = faltaPorRecurso(situacao);
   const valores = new Map((original?.itens || []).map((i) => [i.recurso_id, i.qtd]));
   const entradas = recursos.map((r) => h("input", { type: "text", inputmode: "numeric", name: `qtd-${r.id}`, autocomplete: "off", placeholder: "0", value: valores.get(r.id) ?? "", dataset: { recurso: r.id } }));
   entradas.forEach((i) => i.addEventListener("input", () => { i.value = i.value.replace(/\D/g, "").slice(0, 9); ctx.sujo = true; atualizarTotal(); }));
-  const total = h("p", { class: "fraco", "aria-live": "polite" });
+  const total = h("p", { class: "registrar-total", "aria-live": "polite" });
+  const restos = new Map();
   const atualizarTotal = () => {
     const t = entradas.reduce((s, i) => s + (Number(i.value) || 0), 0);
-    total.textContent = t ? `Total: ${num(t)}` : "Digita pelo menos um recurso.";
+    total.textContent = t ? `Total desta entrega: ${num(t)}` : "Digita pelo menos um recurso.";
+    entradas.forEach((i) => {
+      const f = faltas.get(i.dataset.recurso);
+      const el = restos.get(i.dataset.recurso);
+      if (!el) return;
+      if (!f) { el.textContent = "sem meta"; el.className = "resto fraco"; return; }
+      const sobra = f.falta - (Number(i.value) || 0);
+      el.textContent = sobra > 0 ? `faltariam ${num(sobra)}` : "fecha a meta";
+      el.className = `resto${sobra > 0 ? "" : " fecha"}`;
+    });
+  };
+  const PASSO = 100;
+  const linhaRecurso = (r, k) => {
+    const inp = entradas[k];
+    inp.setAttribute("aria-label", r.nome);
+    const mudar = (d) => {
+      inp.value = String(Math.max(0, (Number(inp.value) || 0) + d)); ctx.sujo = true; atualizarTotal();
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) inp.animate([{ transform: `translateY(${d > 0 ? -3 : 3}px)`, color: "var(--destaque-texto)" }, { transform: "none" }], { duration: 180, easing: "cubic-bezier(0.23, 1, 0.32, 1)" });
+    };
+    const resto = h("span", { class: "resto" });
+    restos.set(r.id, resto);
+    return h("div", { class: "passo-linha" },
+      h("label", { class: "passo-nome", for: inp.id || (inp.id = `qtd-${r.id}`) }, iconeRecurso(r, ctx), h("span", null, r.nome), resto),
+      h("div", { class: "passo" },
+        h("button", { type: "button", class: "passo-botao", "aria-label": `Tirar ${PASSO} de ${r.nome}`, onclick: () => mudar(-PASSO) }, "−"),
+        inp,
+        h("button", { type: "button", class: "passo-botao", "aria-label": `Somar ${PASSO} em ${r.nome}`, onclick: () => mudar(PASSO) }, "+")));
   };
   const chips = h("div", { class: "acoes" });
   const print = campoPrint(ctx, {
@@ -89,8 +140,10 @@ function formulario(ctx, recursos, original) {
           avisoPrintRepetido(nova);
         } else avisoPrintRepetido(r);
         ctx.sujo = false;
-        avisar(original ? "Correção enviada. Aguardando aprovação." : "Entrega enviada. Aguardando aprovação — ainda não contou.");
-        ctx.ir("entregas");
+        const painel = confirmacao(ctx, itens, recursos, !!original);
+        form.replaceWith(painel);
+        window.scrollTo(0, 0);
+        painel.focus({ preventScroll: true });
       } catch (e) {
         msg.textContent = mensagemErro(e);
         msg.hidden = false;
@@ -99,7 +152,7 @@ function formulario(ctx, recursos, original) {
   } },
     h("fieldset", { class: "sem-borda form" },
       h("legend", { class: "rotulo" }, h("strong", null, "Quanto você entregou")),
-      h("div", { class: "grade-2" }, recursos.map((r, k) => campo([iconeRecurso(r, ctx), " ", r.nome], entradas[k])))),
+      h("div", { class: "passos-lista" }, recursos.map((r, k) => linhaRecurso(r, k)))),
     total,
     original ? null : print.el,
     chips,

@@ -24,25 +24,40 @@ export function destaqueLegivel(destaque, fundo) {
   return c;
 }
 
+export const MODOS = ["escuro", "claro"];
+
+/** Liga o modo (escuro/claro) no <html>. As cores de cada modo ficam no CSS. */
+export function aplicarModo(modo) {
+  const m = MODOS.includes(modo) ? modo : "escuro";
+  document.documentElement.dataset.tema = m;
+  return m;
+}
+
 export function aplicarTema(cla, slug) {
   const tema = (cla && cla.tema) || {};
   const raiz = document.documentElement.style;
-  const fundo = HEX.test(tema.fundo || "") ? tema.fundo : "#070b14";
-  const destaque = HEX.test(tema.destaque || "") ? tema.destaque : "#1a56b8";
-  raiz.setProperty("--fundo", fundo);
-  raiz.setProperty("--destaque", destaque);
-  raiz.setProperty("--destaque-texto", destaqueLegivel(destaque, fundo));
-  raiz.setProperty("--destaque-fundo", `${destaque}29`);
-  raiz.setProperty("--sobre-destaque", contraste("#ffffff", destaque) >= 4.5 ? "#ffffff" : "#070b14");
-  if (HEX.test(tema.superficie || "")) {
-    raiz.setProperty("--superficie", tema.superficie);
-    raiz.setProperty("--superficie-2", misturar(tema.superficie, "#ffffff", 0.04));
-    raiz.setProperty("--superficie-3", misturar(tema.superficie, "#ffffff", 0.09));
+  const modo = aplicarModo(cla?.config?.tema_modo);
+  const claro = modo === "claro";
+  // No claro, as superfícies vêm do CSS; o clã só escolhe o azul de destaque.
+  const fundo = claro ? "#F3F5F9" : (HEX.test(tema.fundo || "") ? tema.fundo : "#070708");
+  const destaque = HEX.test(tema.destaque || "") ? tema.destaque : "#077DFC";
+  for (const v of ["--fundo", "--superficie", "--superficie-2", "--superficie-3", "--texto", "--destaque", "--destaque-texto", "--destaque-fundo", "--sobre-destaque"]) raiz.removeProperty(v);
+  if (!claro) {
+    raiz.setProperty("--fundo", fundo);
+    raiz.setProperty("--destaque", destaque);
+    raiz.setProperty("--destaque-texto", destaqueLegivel(destaque, fundo));
+    raiz.setProperty("--destaque-fundo", `${destaque}29`);
+    raiz.setProperty("--sobre-destaque", contraste("#ffffff", destaque) >= 4.5 ? "#ffffff" : "#0b0b0d");
+    if (HEX.test(tema.superficie || "")) {
+      raiz.setProperty("--superficie", tema.superficie);
+      raiz.setProperty("--superficie-2", misturar(tema.superficie, "#ffffff", 0.04));
+      raiz.setProperty("--superficie-3", misturar(tema.superficie, "#ffffff", 0.09));
+    }
+    if (HEX.test(tema.texto || "")) raiz.setProperty("--texto", tema.texto);
   }
-  if (HEX.test(tema.texto || "")) raiz.setProperty("--texto", tema.texto);
 
   const pasta = ARQ.test(slug || "") ? `temas/${slug}` : "temas/lobo";
-  const logo = ARQ.test(tema.logo || "") ? `${pasta}/${tema.logo}` : `${pasta}/logo.png`;
+  const logo = logoDoCla(cla, slug);
   const img = document.getElementById("logo-cla");
   if (img) img.src = logo;
   document.getElementById("link-favicon")?.setAttribute("href", `${pasta}/favicon-64.png`);
@@ -60,5 +75,7 @@ export function aplicarTema(cla, slug) {
 export function logoDoCla(cla, slug) {
   const tema = (cla && cla.tema) || {};
   const pasta = ARQ.test(slug || "") ? `temas/${slug}` : "temas/lobo";
-  return ARQ.test(tema.logo || "") ? `${pasta}/${tema.logo}` : `${pasta}/logo.png`;
+  const claro = (cla?.config?.tema_modo || document.documentElement.dataset.tema) === "claro";
+  const arquivo = claro ? (tema.logo_claro || tema.logo) : (tema.logo_escuro || tema.logo);
+  return ARQ.test(arquivo || "") ? `${pasta}/${arquivo}` : `${pasta}/logo.png`;
 }

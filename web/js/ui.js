@@ -34,6 +34,7 @@ export function limpar(el) { while (el.firstChild) el.removeChild(el.firstChild)
 // ---------- ícones (constantes do código, nunca dado externo) ----------
 const SVG = "http://www.w3.org/2000/svg";
 const ICONES = {
+  anexo: ["M12 16V4", "M7.5 8.5 12 4l4.5 4.5", "M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"],
   inicio: ["M3 11.5 12 4l9 7.5", "M5.5 10v9.5h13V10", "M9.5 19.5v-5h5v5"],
   hoje: ["M7 4h10v5a5 5 0 0 1-10 0z", "M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4", "M12 14v3M8.5 20h7"],
   registrar: ["M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z", "M12 8.5v7M8.5 12h7"],
@@ -119,8 +120,34 @@ export function carregando(texto = "Carregando…") {
 export function esqueleto(n = 3) {
   return h("div", { "aria-hidden": "true" }, Array.from({ length: n }, () => h("div", { class: "esqueleto" })));
 }
-export function vazio(titulo, texto, acao) {
-  return h("div", { class: "estado" }, h("strong", null, titulo), texto ? h("p", null, texto) : null, acao || null);
+export function vazio(titulo, texto, acao, nomeIcone = "entregas") {
+  return h("div", { class: "estado" }, h("span", { class: "estado-icone" }, icone(nomeIcone)), h("strong", null, titulo), texto ? h("p", null, texto) : null, acao || null);
+}
+
+/** Avatar com as iniciais do nick, recortado como a carta do Lobo. Decorativo: o nick já aparece ao lado. */
+export function avatar(nick, extra = "") {
+  const limpo = String(nick || "?").replace(/[^\p{L}\p{N} _-]/gu, "").trim();
+  const partes = limpo.split(/[\s_-]+/).filter(Boolean);
+  const ini = (partes.length > 1 ? partes[0][0] + partes[1][0] : limpo.slice(0, 2)) || "?";
+  let n = 0; for (const c of limpo) n = (n * 31 + c.codePointAt(0)) % 40;
+  const el = h("span", { class: `avatar ${extra}`.trim(), "aria-hidden": "true" }, ini.toUpperCase());
+  el.style.setProperty("--tom", String(200 + n)); // via CSSOM: a CSP bloqueia atributo style
+  return el;
+}
+
+/** Envolve um <input type=file> num alvo grande e em português. O input continua sendo o campo real. */
+export function seletorArquivo(input, texto = "Escolher imagem", dica = "PNG ou JPG") {
+  input.classList.add("arquivo-input");
+  const nome = h("span", { class: "arquivo-nome" }, dica);
+  const rotulo = h("span", { class: "arquivo-texto" }, texto);
+  input.addEventListener("change", () => {
+    const fs = [...(input.files || [])];
+    nome.textContent = fs.length ? (fs.length === 1 ? fs[0].name : `${fs.length} arquivos escolhidos`) : dica;
+    rotulo.textContent = fs.length ? "Trocar arquivo" : texto;
+    alvo.classList.toggle("tem-arquivo", fs.length > 0);
+  });
+  const alvo = h("span", { class: "arquivo" }, input, h("span", { class: "arquivo-icone" }, icone("anexo")), h("span", { class: "arquivo-info" }, rotulo, nome));
+  return alvo;
 }
 export function erroBloco(msg, tentarDeNovo) {
   return h("div", { class: "estado estado-erro", role: "alert" },
@@ -145,7 +172,9 @@ export async function comEstados(area, carregar, montar) {
   try {
     const dados = await carregar();
     limpar(area);
+    area.classList.add("tela-nova");
     montar(dados);
+    setTimeout(() => area.classList.remove("tela-nova"), 900);
   } catch (e) {
     limpar(area).appendChild(erroBloco(mensagemErro(e), () => comEstados(area, carregar, montar)));
   }
@@ -159,7 +188,8 @@ export function campo(rotulo, input, ajuda) {
   const ajudaEl = ajuda ? h("p", { class: "ajuda", id: `${id}-ajuda` }, ajuda) : null;
   if (ajudaEl) input.setAttribute("aria-describedby", `${id}-ajuda`);
   const erro = h("p", { class: "erro-campo", id: `${id}-erro`, hidden: true });
-  return h("div", { class: "campo" }, h("label", { for: id }, rotulo), input, ajudaEl, erro);
+  const controle = input.type === "file" ? seletorArquivo(input, input.multiple ? "Escolher arquivos" : "Escolher imagem", input.multiple ? "Imagens ou vídeos" : "PNG ou JPG") : input;
+  return h("div", { class: "campo" }, h("label", { for: id }, rotulo), controle, ajudaEl, erro);
 }
 export function marcarErro(input, msg) {
   const caixa = document.getElementById(`${input.id}-erro`);

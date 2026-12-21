@@ -81,6 +81,14 @@ export function itensTexto(itens, recursos) {
 
 export { icone };
 
+/** Itens de uma entrega como fichas com ícone ("3.500 Pedra"). */
+export function itensChips(itens, recursos, ctx) {
+  return h("ul", { class: "chips-itens" }, (itens || []).map((i) => {
+    const r = recursos.find((x) => x.id === i.recurso_id);
+    return h("li", { class: "chip-item" }, iconeRecurso(r, ctx), h("strong", { class: "numero" }, num(i.qtd)), h("span", null, r?.nome || "Recurso"));
+  }));
+}
+
 /** Membros não-saídos do clã (membros_publico). Falha silenciosa → [] (ex.: patente sem membros_ver). */
 export async function membrosAtivos() {
   const l = await api.ler("membros_publico", { select: "id, nick, status, alt_de, lider_supremo, patente, patente_ordem", ordem: [["nick", true]] }).catch(() => []);

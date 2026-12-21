@@ -65,4 +65,3 @@
 | front | Página pública `#recrutar` não usa sessão: quem está logado e abre o link vê a mesma página pública | Simplicidade; nenhuma consulta além de `vagas_abertas`/`candidatar` |
 | piloto | Piloto passou a ser o Clã Lobo (registro dead renomeado para lobo), azul e preto, meta semanal, 5 recursos ativos | Pedido do dono em 21/12 |
 | visual | Logo do Lobo é original (SVG feito aqui), não baixada da internet | Logo de terceiros tem dono/direitos |
-| central | Cada clã usa a própria chave da Volsever (secret VOLSEVER_API_KEY no projeto do clã); central guarda só o cache compartilhado e a blacklist | Pedido do dono em 21/12 |
