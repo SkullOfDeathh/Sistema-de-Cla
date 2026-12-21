@@ -6,9 +6,21 @@
 import { createClient } from "npm:@supabase/supabase-js@2.49.1";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-const ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
-const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+import { ANON, SERVICE, cabecalhosCentral } from "./segredos.ts";
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// Ligação com a central: secret de ambiente OU tabela privada do clã (privado.config, só service role).
+let CFG: Record<string, string> | null = null;
+async function cfg(k: string): Promise<string> {
+  const e = Deno.env.get(k);
+  if (e) return e;
+  if (!CFG) {
+    const a = createClient(SUPABASE_URL, SERVICE, { auth: { persistSession: false } });
+    const { data } = await a.rpc("config_central");
+    CFG = (data ?? {}) as Record<string, string>;
+  }
+  return CFG[k] ?? "";
+}
 
 function cors(req: Request): Record<string, string> {
   const lista = (Deno.env.get("ALLOWED_ORIGINS") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
@@ -27,19 +39,13 @@ const resp = (req: Request, status: number, body: unknown) =>
   });
 
 async function central(rota: string, body: unknown): Promise<{ status: number; data: any }> {
-  const base = (Deno.env.get("CENTRAL_URL") ?? "").replace(/\/+$/, "");
+  const base = (await cfg("CENTRAL_URL")).replace(/\/+$/, "");
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), 12000);
   try {
     const r = await fetch(`${base}${rota}`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-cla-id": Deno.env.get("CENTRAL_CLA_ID") ?? "",
-        "x-cla-secret": Deno.env.get("CENTRAL_CLA_SECRET") ?? "",
-        // chave da Volsever DESTE clã (cota própria); a central não guarda, só usa na consulta
-        "x-volsever-key": Deno.env.get("VOLSEVER_API_KEY") ?? "",
-      },
+      headers: { "Content-Type": "application/json", ...(await cabecalhosCentral(cfg)) },
       body: JSON.stringify(body),
       signal: ctl.signal,
     });
@@ -84,7 +90,7 @@ Deno.serve(async (req) => {
   if (!meuCla || meuCla !== pedido.cla_id) return resp(req, 404, { erro: "pedido_nao_encontrado" });
   if (pedido.status !== "aberto") return resp(req, 409, { erro: "pedido_nao_esta_aberto" });
 
-  if (!Deno.env.get("CENTRAL_URL") || !Deno.env.get("CENTRAL_CLA_ID") || !Deno.env.get("CENTRAL_CLA_SECRET")) {
+  if (!(await cfg("CENTRAL_URL")) || !(await cfg("CENTRAL_CLA_ID")) || !(await cfg("CENTRAL_CLA_SECRET"))) {
     return resp(req, 503, { erro: "central_nao_configurada" });
   }
 

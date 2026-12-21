@@ -10,8 +10,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.49.1";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-const ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
-const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+import { ANON, SERVICE, cabecalhosCentral } from "./segredos.ts";
 
 const ROTAS: Record<string, { perms: string[]; acao: string }> = {
   "consultar": { perms: ["blacklist_consultar"], acao: "blacklist_consultar" },
@@ -20,6 +19,19 @@ const ROTAS: Record<string, { perms: string[]; acao: string }> = {
   "upload-url": { perms: ["blacklist_registrar", "blacklist_consultar"], acao: "blacklist_upload" },
   "provas": { perms: ["blacklist_consultar"], acao: "blacklist_provas" },
 };
+
+// Ligação com a central: secret de ambiente OU tabela privada do clã (privado.config, só service role).
+let CFG: Record<string, string> | null = null;
+async function cfg(k: string): Promise<string> {
+  const e = Deno.env.get(k);
+  if (e) return e;
+  if (!CFG) {
+    const a = createClient(SUPABASE_URL, SERVICE, { auth: { persistSession: false } });
+    const { data } = await a.rpc("config_central");
+    CFG = (data ?? {}) as Record<string, string>;
+  }
+  return CFG[k] ?? "";
+}
 
 function cors(req: Request): Record<string, string> {
   const lista = (Deno.env.get("ALLOWED_ORIGINS") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
@@ -38,17 +50,13 @@ const resp = (req: Request, status: number, body: unknown) =>
   });
 
 async function central(rota: string, body: unknown): Promise<{ status: number; data: any }> {
-  const base = (Deno.env.get("CENTRAL_URL") ?? "").replace(/\/+$/, "");
+  const base = (await cfg("CENTRAL_URL")).replace(/\/+$/, "");
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), 12000);
   try {
     const r = await fetch(`${base}${rota}`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-cla-id": Deno.env.get("CENTRAL_CLA_ID") ?? "",
-        "x-cla-secret": Deno.env.get("CENTRAL_CLA_SECRET") ?? "",
-      },
+      headers: { "Content-Type": "application/json", ...(await cabecalhosCentral(cfg)) },
       body: JSON.stringify(body),
       signal: ctl.signal,
     });
@@ -104,7 +112,7 @@ Deno.serve(async (req) => {
   }
   if (!pode) return resp(req, 403, { erro: "sem_permissao" });
 
-  if (!Deno.env.get("CENTRAL_URL") || !Deno.env.get("CENTRAL_CLA_ID") || !Deno.env.get("CENTRAL_CLA_SECRET")) {
+  if (!(await cfg("CENTRAL_URL")) || !(await cfg("CENTRAL_CLA_ID")) || !(await cfg("CENTRAL_CLA_SECRET"))) {
     return resp(req, 503, { erro: "central_nao_configurada" });
   }
 
