@@ -12,7 +12,7 @@ const sql = postgres(DB_URL, { prepare: false, max: 3, idle_timeout: 20 });
 
 const VOLSEVER_URL = "https://gate.volsever.com/proxy/api/game/oxide-survival-island";
 const BUCKET = "central-provas";
-const ID_RE = /^[0-9]{4,20}$/;
+const ID_RE = /^[0-9A-Z]{1,8}(-[0-9A-Z]{1,8}){0,5}$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const TIPOS = ["roubo_cofre", "traicao", "golpe", "outro"];
 const EXT_OK = ["png", "jpg", "jpeg", "webp", "mp4", "webm", "mov"];
@@ -127,7 +127,7 @@ function interpretar(body: unknown): boolean | null {
 
 // ---------- Rotas de clã ----------
 async function validarId(cla: Cla, body: Record<string, unknown>) {
-  const id = String(body.id_oxide ?? "").trim();
+  const id = String(body.id_oxide ?? "").replace(/\s+/g, "").toUpperCase();
   if (!ID_RE.test(id)) return erro(400, "id_oxide_invalido");
   const [{ estado }] = await sql`select central.cache_id(${id}) as estado`;
   if (estado === "valido" || estado === "invalido") {
@@ -156,7 +156,7 @@ async function validarId(cla: Cla, body: Record<string, unknown>) {
 }
 
 async function consultar(cla: Cla, body: Record<string, unknown>) {
-  const id = String(body.id_oxide ?? "").trim();
+  const id = String(body.id_oxide ?? "").replace(/\s+/g, "").toUpperCase();
   if (!ID_RE.test(id)) return erro(400, "id_oxide_invalido");
   const [{ r }] = await sql`select central.consultar_blacklist(${id}) as r`;
   await registrarChamada(cla.id, "blacklist/consultar", id, `total:${r.total}`);
@@ -178,7 +178,7 @@ function msgBanco(e: unknown): string {
 }
 
 async function registrar(cla: Cla, body: Record<string, unknown>) {
-  const id = String(body.id_oxide ?? "").trim();
+  const id = String(body.id_oxide ?? "").replace(/\s+/g, "").toUpperCase();
   const nick = String(body.nick ?? "").trim();
   const tipo = String(body.tipo ?? "");
   const descricao = String(body.descricao ?? "").trim();

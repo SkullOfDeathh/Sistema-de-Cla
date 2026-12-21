@@ -42,8 +42,8 @@ function formulario(ctx) {
   const arquivo = h("input", { type: "file", name: "print", accept: "image/*", required: true });
   const previa = h("img", { class: "previa-print", alt: "Prévia do print do perfil", hidden: true, width: "360", height: "260" });
   const estadoOcr = h("p", { class: "ocr-selo", "aria-live": "polite" });
-  const idOxide = h("input", { type: "text", name: "id_oxide", inputmode: "numeric", autocomplete: "off", pattern: "[0-9]{4,20}", maxlength: "20", placeholder: "Ex.: 48213377…", required: true, spellcheck: "false" });
-  const nick = h("input", { type: "text", name: "nick", autocomplete: "off", maxlength: "40", placeholder: "Ex.: Lobo_Mau…", required: true, spellcheck: "false" });
+  const idOxide = h("input", { type: "text", name: "id_oxide", autocomplete: "off", autocapitalize: "characters", maxlength: "30", placeholder: "Ex.: 02-LJ1-GR4", required: true, spellcheck: "false" });
+  const nick = h("input", { type: "text", name: "nick", autocomplete: "off", maxlength: "40", placeholder: "Ex.: 4Alvs", required: true, spellcheck: "false", value: ctx.perfil?.nick_jogo || "" });
   const confere = h("input", { type: "checkbox", name: "confere", required: true });
   const enviar = h("button", { type: "submit", class: "botao botao-cheio" }, "Enviar pedido");
   const msg = h("p", { class: "erro-campo", role: "alert", hidden: true });
@@ -51,7 +51,7 @@ function formulario(ctx) {
   let urlPrevia = null;
 
   codigo.addEventListener("input", () => { codigo.value = codigo.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); ctx.sujo = true; });
-  idOxide.addEventListener("input", () => { idOxide.value = idOxide.value.replace(/\D/g, ""); ctx.sujo = true; });
+  idOxide.addEventListener("input", () => { idOxide.value = idOxide.value.toUpperCase().replace(/[^0-9A-Z-]/g, ""); ctx.sujo = true; });
   nick.addEventListener("input", () => { ctx.sujo = true; });
 
   arquivo.addEventListener("change", async () => {
@@ -88,7 +88,7 @@ function formulario(ctx) {
     const erro = (i, t) => { marcarErro(i, t); primeiro = primeiro || i; };
     if (codigo.value.length < 6) erro(codigo, "Digita o código que o oficial passou.");
     if (!arquivo.files?.[0]) erro(arquivo, "Escolhe o print do seu perfil.");
-    if (!/^[0-9]{4,20}$/.test(idOxide.value)) erro(idOxide, "O ID tem só números (4 a 20).");
+    if (!/^[0-9A-Z]{1,8}(-[0-9A-Z]{1,8}){0,5}$/.test(idOxide.value) || idOxide.value.length < 4) erro(idOxide, "Digita o ID como aparece no jogo. Ex.: 02-LJ1-GR4");
     if (nick.value.trim().length < 2) erro(nick, "Digita seu nick.");
     if (!confere.checked) { msg.textContent = "Marca que você conferiu nick e ID."; msg.hidden = false; primeiro = primeiro || confere; }
     if (primeiro) { primeiro.focus(); return; }
@@ -118,7 +118,9 @@ function formulario(ctx) {
     campo("Print do seu perfil no jogo", arquivo, "Abre o perfil no Oxide, tira print mostrando nick e ID."),
     previa,
     estadoOcr,
-    h("div", { class: "grade-2" }, campo("ID no Oxide", idOxide), campo("Nick", nick)),
+    ctx.perfil?.nick_jogo
+      ? campo("ID no Oxide", idOxide, `Nick: ${ctx.perfil.nick_jogo} (do seu perfil).`)
+      : h("div", { class: "grade-2" }, campo("ID no Oxide", idOxide), campo("Nick", nick)),
     h("label", { class: "marcador" }, confere, h("span", null, "Conferi: nick e ID estão iguais ao jogo.")),
     msg,
     enviar,

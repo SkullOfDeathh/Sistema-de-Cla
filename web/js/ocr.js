@@ -53,19 +53,19 @@ export function extrairPerfil(data) {
   // 1) "ID: 12345678" explícito
   linhas.forEach((l, i) => {
     if (id) return;
-    const m = l.texto.match(/\b(?:id|uid)\s*[:#.]?\s*([0-9]{4,20})\b/i);
+    const m = l.texto.match(/\b(?:id|uid)\s*[:#.]?\s*([0-9A-Z]{1,8}(?:-[0-9A-Z]{1,8}){1,5})\b/i);
     if (m) {
-      id = m[1];
+      id = m[1].toUpperCase();
       const w = l.palavras.find((p) => p.texto.includes(m[1]));
       confId = w ? w.confianca : l.confianca;
       idxId = i;
     }
   });
-  // 2) senão, a maior sequência de 6–20 dígitos
+  // 2) senão, uma palavra no formato do ID (ex.: 02-LJ1-GR4)
   if (!id) {
     let melhor = null;
     linhas.forEach((l, i) => l.palavras.forEach((p) => {
-      const m = p.texto.match(/^[^0-9]*([0-9]{6,20})[^0-9]*$/);
+      const m = p.texto.toUpperCase().match(/([0-9A-Z]{1,8}(?:-[0-9A-Z]{1,8}){1,5})/);
       if (m && (!melhor || m[1].length > melhor.v.length)) melhor = { v: m[1], c: p.confianca, i };
     }));
     if (melhor) { id = melhor.v; confId = melhor.c; idxId = melhor.i; }

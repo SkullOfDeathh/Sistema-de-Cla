@@ -51,7 +51,7 @@ create table central.moderadores (
 
 -- ---------- CACHE DE VALIDAÇÃO (ID válido nunca reconsulta) ----------
 create table central.id_cache (
-  id_oxide       text primary key check (id_oxide ~ '^[0-9]{4,20}$'),
+  id_oxide       text primary key check (id_oxide ~ '^[0-9A-Z]{1,8}(-[0-9A-Z]{1,8}){0,5}$'),
   valido         boolean not null,
   consultado_em  timestamptz not null default now(),
   consultas      int not null default 1
@@ -77,7 +77,7 @@ create index chamadas_cla_rota_em on central.chamadas(cla_id, rota, em desc);
 -- ---------- OCORRÊNCIAS ----------
 create table central.ocorrencias (
   id             uuid primary key default gen_random_uuid(),
-  id_oxide       text not null check (id_oxide ~ '^[0-9]{4,20}$'),
+  id_oxide       text not null check (id_oxide ~ '^[0-9A-Z]{1,8}(-[0-9A-Z]{1,8}){0,5}$'),
   nick_na_epoca  text not null check (length(nick_na_epoca) between 1 and 40),
   cla_autor      uuid not null references central.clas_sistema(id),
   autor_ref      text,           -- id do usuário no projeto do clã (auditoria; não sai na consulta)

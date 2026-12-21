@@ -16,12 +16,12 @@ export async function render(main, ctx, param) {
 }
 
 function formConsulta(ctx, resultado, inicial) {
-  const id = h("input", { type: "text", inputmode: "numeric", name: "id_oxide", maxlength: "20", autocomplete: "off", spellcheck: "false", placeholder: "Ex.: 48213377…", value: inicial && /^\d+$/.test(inicial) ? inicial : "" });
+  const id = h("input", { type: "text", name: "id_oxide", autocapitalize: "characters", maxlength: "30", autocomplete: "off", spellcheck: "false", placeholder: "Ex.: 02-LJ1-GR4", value: inicial && /^[0-9A-Z-]{4,30}$/i.test(inicial) ? inicial.toUpperCase() : "" });
   id.addEventListener("input", () => { id.value = id.value.replace(/\D/g, ""); });
   const botao = h("button", { type: "submit", class: "botao botao-cheio" }, "Consultar ID");
   const consultar = async () => {
     marcarErro(id, null);
-    if (!/^[0-9]{4,20}$/.test(id.value)) { marcarErro(id, "O ID tem só números (4 a 20)."); id.focus(); return; }
+    if (!/^[0-9A-Z]{1,8}(-[0-9A-Z]{1,8}){0,5}$/.test(id.value.toUpperCase())) { marcarErro(id, "Digita o ID como aparece no jogo. Ex.: 02-LJ1-GR4"); id.focus(); return; }
     await ocupado(botao, async () => {
       try { mostrar(ctx, resultado, await api.funcao("blacklist/consultar", { id_oxide: id.value })); }
       catch (e) { limpar(resultado).appendChild(erroBloco(mensagemErro(e), consultar)); }
@@ -79,7 +79,7 @@ async function responder(botao, o) {
 }
 
 function formRegistrar(ctx) {
-  const id = h("input", { type: "text", inputmode: "numeric", name: "reg_id", maxlength: "20", autocomplete: "off", spellcheck: "false" });
+  const id = h("input", { type: "text", name: "reg_id", autocapitalize: "characters", maxlength: "30", autocomplete: "off", spellcheck: "false" });
   const nick = h("input", { type: "text", name: "reg_nick", maxlength: "40", autocomplete: "off", spellcheck: "false" });
   const tipo = selecao(Object.entries(TIPOS), "roubo_cofre", { name: "tipo" });
   const desc = h("textarea", { name: "descricao", maxlength: "2000", rows: "4", autocomplete: "off", placeholder: "O que aconteceu, quando e como dá para ver nas provas…" });
@@ -94,7 +94,7 @@ function formRegistrar(ctx) {
     const arquivos = Array.from(provas.files || []);
     let primeiro = null;
     const falha = (i, t) => { marcarErro(i, t); primeiro ||= i; };
-    if (!/^[0-9]{4,20}$/.test(id.value)) falha(id, "O ID tem só números (4 a 20).");
+    if (!/^[0-9A-Z]{1,8}(-[0-9A-Z]{1,8}){0,5}$/.test(id.value.toUpperCase())) falha(id, "Digita o ID como aparece no jogo. Ex.: 02-LJ1-GR4");
     if (nick.value.trim().length < 2) falha(nick, "Digita o nick.");
     if (desc.value.trim().length < 10) falha(desc, "Descreve com pelo menos 10 caracteres.");
     if (!arquivos.length) falha(provas, "Sem prova não entra. Manda pelo menos 1 print ou vídeo.");

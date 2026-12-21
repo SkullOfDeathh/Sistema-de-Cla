@@ -25,7 +25,7 @@ export async function render(main, ctx) {
 
 function formulario(cla, vagas) {
   const nick = h("input", { type: "text", name: "nick", maxlength: "40", autocomplete: "nickname", spellcheck: "false", placeholder: "Igual no jogo…" });
-  const id = h("input", { type: "text", name: "id_oxide", inputmode: "numeric", maxlength: "20", autocomplete: "off", spellcheck: "false", placeholder: "Ex.: 48213377…" });
+  const id = h("input", { type: "text", name: "id_oxide", autocapitalize: "characters", maxlength: "30", autocomplete: "off", spellcheck: "false", placeholder: "Ex.: 02-LJ1-GR4" });
   const vaga = vagas.length ? selecao([["", "Qualquer vaga"], ...vagas.map((v) => [v.id, v.titulo])], "", { name: "vaga" }) : null;
   const msg = h("textarea", { name: "mensagem", maxlength: "500", rows: "3", autocomplete: "off", placeholder: "Quando você joga, o que gosta de fazer…" });
   const contato = h("input", { type: "text", name: "contato", maxlength: "100", autocomplete: "off", placeholder: "Discord, nick no jogo…" });
@@ -37,7 +37,7 @@ function formulario(cla, vagas) {
     erro.hidden = true;
     [nick, id].forEach((i) => marcarErro(i, null));
     if (nick.value.trim().length < 2) { marcarErro(nick, "Digita seu nick."); nick.focus(); return; }
-    if (!/^[0-9]{4,20}$/.test(id.value)) { marcarErro(id, "O ID tem só números (4 a 20)."); id.focus(); return; }
+    if (!/^[0-9A-Z]{1,8}(-[0-9A-Z]{1,8}){0,5}$/.test(id.value.toUpperCase())) { marcarErro(id, "Digita o ID como aparece no jogo. Ex.: 02-LJ1-GR4"); id.focus(); return; }
     await ocupado(enviar, async () => {
       try {
         await api.rpc("candidatar", { p_slug: cla.slug, p_nick: nick.value.trim(), p_id_oxide: id.value, p_mensagem: msg.value.trim() || null, p_contato: contato.value.trim() || null, p_vaga: vaga?.value || null });

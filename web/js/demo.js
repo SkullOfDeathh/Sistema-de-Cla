@@ -389,7 +389,7 @@ export function criarDemo(site) {
     desvincular_alt: ({ p_alt }) => { exigir("membros_gerenciar"); db.membros.find((m) => m.id === p_alt).alt_de = null; },
     // recrutamento
     vagas_abertas: () => db.vagas.filter((v) => v.aberta).map(({ id, titulo, descricao, requisitos, criada_em }) => ({ id, titulo, descricao, requisitos, criada_em })),
-    candidatar: (a) => { if (!/^[0-9]{4,20}$/.test(a.p_id_oxide || "")) throw new Error("ID no Oxide inválido (só números)"); db.candidaturas.unshift({ id: uid(), vaga_id: a.p_vaga, nick: a.p_nick, id_oxide: a.p_id_oxide, mensagem: a.p_mensagem, contato: a.p_contato, status: "nova", criado_em: agora() }); return true; },
+    candidatar: (a) => { if (!/^[0-9A-Z]{1,8}(-[0-9A-Z]{1,8}){0,5}$/.test((a.p_id_oxide || "").toUpperCase())) throw new Error("ID no Oxide inválido (só números)"); db.candidaturas.unshift({ id: uid(), vaga_id: a.p_vaga, nick: a.p_nick, id_oxide: a.p_id_oxide, mensagem: a.p_mensagem, contato: a.p_contato, status: "nova", criado_em: agora() }); return true; },
     criar_vaga: (a) => { exigir("recrutamento_gerenciar"); const id = uid(); db.vagas.unshift({ id, titulo: a.p_titulo, descricao: a.p_descricao, requisitos: a.p_requisitos, aberta: true, criada_em: agora() }); return id; },
     fechar_vaga: ({ p_vaga }) => { const v = db.vagas.find((x) => x.id === p_vaga); v.aberta = false; v.fechada_em = agora(); },
     decidir_candidatura: ({ p_candidatura, p_status, p_motivo }) => { exigir("recrutamento_gerenciar"); const c = db.candidaturas.find((x) => x.id === p_candidatura); c.status = p_status; c.motivo = p_motivo; },
