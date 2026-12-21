@@ -50,3 +50,5 @@
 | farm | `status_membros()` liberado para `relatorios_ver`, `membros_gerenciar` ou `farm_aprovar_entregas`; ranking visível a todo membro | Oficial aprova entregas e precisa ver quem está em risco |
 | farm | Semana começa na segunda, fuso America/Sao_Paulo | Padrão BR; igual ao DEAD FARM |
 | farm | Medalhas concedidas/anuladas por quem tem `farm_metas` (não existe permissão própria); ninguém dá medalha à própria ficha, salvo o supremo; destaques são calculados na hora (não gravam) | Evitar permissão nova no catálogo; destaque é derivado das entregas aprovadas |
+| storage | Bucket `prints` também guarda prints dos módulos; liderança com qualquer permissão de aprovar/conferir (entrada, farm, cofre, loot, upkeep, defesa, battle) ou `relatorios_ver` lê os prints do clã; cada um lê os próprios | Um bucket só, caminho `<cla_id>/<user_id>/arquivo` |
+| storage | Sem update/delete em prints para clientes | "Nada se apaga"; print novo = arquivo novo |
