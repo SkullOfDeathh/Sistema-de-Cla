@@ -8,6 +8,7 @@ export const SITES = {
     slug: "lobo",
   },
 };
+SITES["cla-piloto.vercel.app"] = SITES["lobo-piloto.vercel.app"];
 
 // Em desenvolvimento (localhost / 127.0.0.1) o clã vem de ?cla=slug.
 const LOCAL = {
